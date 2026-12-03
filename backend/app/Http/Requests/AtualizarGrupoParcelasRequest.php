@@ -20,6 +20,8 @@ class AtualizarGrupoParcelasRequest extends FormRequest
             'description' => ['sometimes', 'string', 'max:255'],
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
             'category_name' => ['sometimes', 'nullable', 'string', 'max:100'],
+            // Data da compra (competência), igual em todas as parcelas. Não muda fatura nem vencimento.
+            'accrual_date' => ['sometimes', 'required', 'date'],
             'parcelas' => ['sometimes', 'array', 'min:1'],
             'parcelas.*.id' => ['required', 'integer'],
             'parcelas.*.amount' => ['sometimes', 'numeric', 'min:0.01', 'max:999999999.99'],
@@ -34,6 +36,8 @@ class AtualizarGrupoParcelasRequest extends FormRequest
     {
         return [
             'description.max' => 'A descrição não pode exceder 255 caracteres.',
+            'accrual_date.required' => 'A data da compra é obrigatória.',
+            'accrual_date.date' => 'A data da compra é inválida.',
             'parcelas.*.id.required' => 'Informe a parcela que está sendo editada.',
             'parcelas.*.amount.min' => 'O valor da parcela deve ser maior que zero.',
             'parcelas.*.amount.numeric' => 'O valor da parcela é inválido.',
