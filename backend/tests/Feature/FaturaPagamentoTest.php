@@ -32,7 +32,7 @@ class FaturaPagamentoTest extends TestCase
         Carbon::setTestNow('2026-09-25');
 
         $this->conta = Conta::factory()->create();
-        Sanctum::actingAs($this->conta->user);
+        Sanctum::actingAs($this->conta->user, ['*']);
 
         // Fecha dia 10, vence dia 20: compra em 05/09 cai na fatura de setembro (vence 20/09).
         $this->cartao = Cartao::create([
@@ -326,7 +326,7 @@ class FaturaPagamentoTest extends TestCase
         $this->comprar(100);
         $fatura = $this->fatura();
 
-        Sanctum::actingAs(Conta::factory()->create()->user);
+        Sanctum::actingAs(Conta::factory()->create()->user, ['*']);
 
         $this->postJson("/api/faturas/{$fatura->id}/lancamentos", ['type' => 'EXPENSE', 'amount' => 1, 'description' => 'x'])
             ->assertStatus(403);

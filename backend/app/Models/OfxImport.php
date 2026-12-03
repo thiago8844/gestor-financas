@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\OfxImportStatus;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class OfxImport extends Model
 {
@@ -18,7 +20,26 @@ class OfxImport extends Model
         'period_end' => 'date:Y-m-d',
         'finalizada_at' => 'datetime',
         'undone_at' => 'datetime',
+        'analisada_at' => 'datetime',
+        'versao' => 'integer',
     ];
+
+    protected $attributes = ['versao' => 1];
+
+    /**
+     * Toda mudança no rascunho passa por aqui: bloqueia a linha e sobe a versão, para que tela e
+     * agente não confirmem sobre um estado que já mudou.
+     */
+    public function alterar(Closure $mudanca): mixed
+    {
+        return DB::transaction(function () use ($mudanca) {
+            $travada = static::whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+            $resultado = $mudanca($travada);
+            static::whereKey($this->getKey())->increment('versao');
+
+            return $resultado;
+        });
+    }
 
     public function user(): BelongsTo
     {

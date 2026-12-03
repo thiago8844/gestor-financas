@@ -3,6 +3,7 @@
 namespace App\Actions\Ofx;
 
 use App\Enums\OfxImportItemStatus;
+use App\Models\OfxImport;
 use App\Models\OfxImportItem;
 use App\Models\OfxImportRule;
 
@@ -13,7 +14,8 @@ use App\Models\OfxImportRule;
  */
 class AplicarRegraOfx
 {
-    public function executar(OfxImportRule $regra, ?int $ofxImportId = null): int
+    /** @param bool $preservarEdicoes não sobrescreve linhas que o usuário editou na tela */
+    public function executar(OfxImportRule $regra, ?int $ofxImportId = null, bool $preservarEdicoes = false): int
     {
         $query = OfxImportItem::query()
             ->where('user_id', $regra->user_id)
@@ -21,6 +23,10 @@ class AplicarRegraOfx
 
         if ($ofxImportId) {
             $query->where('ofx_import_id', $ofxImportId);
+        }
+
+        if ($preservarEdicoes) {
+            $query->whereNull('editado_pelo_usuario_at');
         }
 
         $condicoes = $regra->conditions ?? [];
@@ -55,8 +61,11 @@ class AplicarRegraOfx
             }
 
             $item->regra_aplicada_id = $regra->id;
+            $item->dispensarFaltaDeCategoria();
             $item->save();
         }
+
+        OfxImport::whereIn('id', $itens->pluck('ofx_import_id')->unique())->increment('versao');
 
         if ($itens->count() > 0) {
             $regra->increment('vezes_aplicada', $itens->count());

@@ -93,7 +93,7 @@ class TransactionTest extends TestCase
     public function cria_transacao_parcelada_via_endpoint(): void {
 
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $parcelas = [];
         for ($i = 1; $i <= 12; $i++) {
@@ -134,7 +134,7 @@ class TransactionTest extends TestCase
     public function filtra_transacoes_por_parcelamento_e_lista_grupos(): void {
 
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $grupo = Str::uuid();
         for ($i = 1; $i <= 3; $i++) {
@@ -180,7 +180,7 @@ class TransactionTest extends TestCase
     public function exclui_multiplas_transacoes_de_uma_vez(): void {
 
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $minhas = Transacao::factory()->count(3)->create([
             'user_id' => $conta->user_id,

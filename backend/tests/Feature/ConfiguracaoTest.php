@@ -15,7 +15,7 @@ class ConfiguracaoTest extends TestCase
     #[Test]
     public function retorna_os_valores_padrao_na_primeira_vez(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['*']);
 
         $this->getJson('/api/configuracoes')
             ->assertOk()
@@ -28,7 +28,7 @@ class ConfiguracaoTest extends TestCase
     public function atualiza_as_configuracoes_do_usuario(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['*']);
 
         $this->putJson('/api/configuracoes', [
             'notify_upcoming_days' => 7,
@@ -45,7 +45,7 @@ class ConfiguracaoTest extends TestCase
     #[Test]
     public function limita_os_dias_a_no_maximo_sete(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['*']);
 
         $this->putJson('/api/configuracoes', [
             'notify_upcoming_days' => 8,
@@ -66,12 +66,12 @@ class ConfiguracaoTest extends TestCase
         $a = User::factory()->create();
         $b = User::factory()->create();
 
-        Sanctum::actingAs($a);
+        Sanctum::actingAs($a, ['*']);
         $this->putJson('/api/configuracoes', [
             'notify_upcoming_days' => 5, 'auto_pay_invoices' => true, 'notify_overdue_days' => 5,
         ])->assertOk();
 
-        Sanctum::actingAs($b);
+        Sanctum::actingAs($b, ['*']);
         $this->getJson('/api/configuracoes')
             ->assertJsonPath('data.notify_upcoming_days', 3)
             ->assertJsonPath('data.auto_pay_invoices', false);

@@ -187,9 +187,9 @@ class TransacaoController extends Controller
         }
 
         Transacao::create([
-            'user_id' => Auth::id(),
             'status' => $request->input('paid') ? TransactionStatus::PAID : TransactionStatus::PENDING,
-            ...$request->all()
+            ...$this->camposPermitidos($request),
+            'user_id' => Auth::id(),
         ]);
 
         return response()->json(['message' => 'Transação criada com sucesso'], 201);
@@ -236,7 +236,7 @@ class TransacaoController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        $dados = $request->all();
+        $dados = $request->validated();
 
         if (!$request->filled('category_id') && $request->filled('category_name')) {
             $categoria = Categoria::where('user_id', Auth::id())
@@ -269,7 +269,7 @@ class TransacaoController extends Controller
 
         $transacao = Transacao::with(['categoria', 'conta', 'cartao', 'fatura'])->find($id);
 
-        if (Auth::id() !== $transacao->user_id) {
+        if (!$transacao || Auth::id() !== $transacao->user_id) {
             return response()->json(['message' => 'Acesso negado'], 403);
         }
 
@@ -283,7 +283,7 @@ class TransacaoController extends Controller
     {
         $transacao = Transacao::find($id);
 
-        if (Auth::id() !== $transacao->user_id) {
+        if (!$transacao || Auth::id() !== $transacao->user_id) {
             return response()->json(['message' => 'Acesso negado'], 403);
         }
 
@@ -323,9 +323,7 @@ class TransacaoController extends Controller
             $request->merge(['category_id' => $novaCategoria->id]);
         }
 
-        $transacao->update([
-            ...$request->except(['installment_number', 'installment_total', 'installment_group']),
-        ]);
+        $transacao->update($this->camposPermitidos($request));
 
         return response()->json(['message' => 'Transação atualizada com sucesso'], 200);
     }
@@ -400,6 +398,24 @@ class TransacaoController extends Controller
             'message' => 'Transações deletadas com sucesso',
             'excluidas' => $excluidas,
         ], 200);
+    }
+
+    /**
+     * Só o que o formulário valida chega ao lançamento: dono, fatura, FITID e demais vínculos
+     * internos nunca vêm do corpo da requisição.
+     *
+     * @return array<string, mixed>
+     */
+    private function camposPermitidos(TransacaoRequest $request): array
+    {
+        $campos = $request->safe()->except(['category_name']);
+
+        // A categoria criada a partir de `category_name` entra na requisição depois da validação.
+        if ($request->filled('category_id')) {
+            $campos['category_id'] = $request->input('category_id');
+        }
+
+        return $campos;
     }
 
     /**

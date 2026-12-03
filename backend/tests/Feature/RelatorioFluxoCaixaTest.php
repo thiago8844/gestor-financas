@@ -31,7 +31,7 @@ class RelatorioFluxoCaixaTest extends TestCase
     public function resumo_calcula_saldo_inicial_entradas_saidas_e_saldo_final(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         // Antes do período (compõe o saldo de abertura): +1000 -200 = 800
         $this->criarTransacao($conta, ['type' => 'INCOME', 'amount' => 1000, 'date' => '2026-05-15', 'due_date' => '2026-05-15']);
@@ -59,7 +59,7 @@ class RelatorioFluxoCaixaTest extends TestCase
     public function regime_de_caixa_ignora_transacoes_pendentes_e_competencia_as_inclui(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->criarTransacao($conta, [
             'type' => 'EXPENSE', 'amount' => 999, 'status' => 'PENDING',
@@ -81,7 +81,7 @@ class RelatorioFluxoCaixaTest extends TestCase
     public function serie_agrupa_por_dia_e_embute_os_lancamentos_do_bucket(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->criarTransacao($conta, ['type' => 'INCOME', 'amount' => 500, 'description' => 'Salário', 'date' => '2026-06-05', 'due_date' => '2026-06-05']);
         $this->criarTransacao($conta, ['type' => 'EXPENSE', 'amount' => 150, 'description' => 'Mercado', 'date' => '2026-06-05', 'due_date' => '2026-06-05']);
@@ -108,7 +108,7 @@ class RelatorioFluxoCaixaTest extends TestCase
     public function serie_agrupa_por_semana_e_por_mes_sem_depender_de_funcoes_especificas_do_mysql(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         // 2026-06-01 é segunda-feira; 2026-06-08 é a segunda seguinte (semanas distintas).
         $this->criarTransacao($conta, ['type' => 'INCOME', 'amount' => 500, 'date' => '2026-06-01', 'due_date' => '2026-06-01']);
@@ -142,7 +142,7 @@ class RelatorioFluxoCaixaTest extends TestCase
     public function filtros_secundarios_nao_afetam_o_resumo_mas_afetam_serie_e_lancamentos(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $alimentacao = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Alimentação']);
         $transporte = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Transporte']);
 
@@ -167,7 +167,7 @@ class RelatorioFluxoCaixaTest extends TestCase
     public function comparar_com_periodo_anterior_calcula_variacao_percentual(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         // Maio (período anterior de 30 dias antes de 01/06-30/06): resultado líquido = 100
         $this->criarTransacao($conta, ['type' => 'INCOME', 'amount' => 100, 'date' => '2026-05-15', 'due_date' => '2026-05-15']);
@@ -189,7 +189,7 @@ class RelatorioFluxoCaixaTest extends TestCase
     public function exige_data_inicial_e_data_final(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $response = $this->getJson('/api/relatorios/fluxo-de-caixa');
 
@@ -201,7 +201,7 @@ class RelatorioFluxoCaixaTest extends TestCase
     public function filtra_por_multiplas_contas_e_ignora_as_nao_selecionadas(): void
     {
         $contaA = Conta::factory()->create();
-        Sanctum::actingAs($contaA->user);
+        Sanctum::actingAs($contaA->user, ['*']);
         $contaB = Conta::factory()->create(['user_id' => $contaA->user_id]);
         $contaC = Conta::factory()->create(['user_id' => $contaA->user_id]);
 
@@ -221,7 +221,7 @@ class RelatorioFluxoCaixaTest extends TestCase
     public function rejeita_conta_de_outro_usuario_no_filtro(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $contaDeOutro = Conta::factory()->create();
 
         $this->getJson('/api/relatorios/fluxo-de-caixa?' . http_build_query([

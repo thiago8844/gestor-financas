@@ -37,7 +37,7 @@ class RelatoriosComFaturaTest extends TestCase
         Carbon::setTestNow('2026-08-25');
 
         $this->conta = Conta::factory()->create();
-        Sanctum::actingAs($this->conta->user);
+        Sanctum::actingAs($this->conta->user, ['*']);
 
         $this->cartao = Cartao::create([
             'user_id' => $this->conta->user_id, 'account_id' => $this->conta->id,

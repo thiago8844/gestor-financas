@@ -222,7 +222,7 @@ class NotificacaoConfiguracaoTest extends TestCase
     public function ligar_a_opcao_pela_api_registra_o_dia_e_desligar_limpa(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->putJson('/api/configuracoes', ['notify_upcoming_days' => 3, 'auto_pay_invoices' => true, 'notify_overdue_days' => 3])->assertOk();
         $this->assertSame(now()->toDateString(), ConfiguracaoUsuario::first()->auto_pay_invoices_since->toDateString());

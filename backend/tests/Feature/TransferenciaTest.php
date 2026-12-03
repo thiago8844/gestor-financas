@@ -20,7 +20,7 @@ class TransferenciaTest extends TestCase
     private function contasDoUsuario(): array
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['*']);
 
         return [
             Conta::factory()->create(['user_id' => $user->id]),

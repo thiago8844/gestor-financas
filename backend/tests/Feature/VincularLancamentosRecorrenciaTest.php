@@ -52,7 +52,7 @@ class VincularLancamentosRecorrenciaTest extends TestCase
     public function lista_apenas_lancamentos_passados_avulsos_do_mesmo_tipo(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $recorrencia = $this->salario($conta);
 
         $elegivel = $this->lancamento($conta, ['date' => '2026-09-05', 'due_date' => '2026-09-05']);
@@ -71,7 +71,7 @@ class VincularLancamentosRecorrenciaTest extends TestCase
     public function vincula_lancamentos_e_recorrencia_passa_a_contar_como_historico(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $recorrencia = $this->salario($conta);
 
         $ids = [
@@ -93,7 +93,7 @@ class VincularLancamentosRecorrenciaTest extends TestCase
     public function avanca_a_proxima_geracao_para_nao_duplicar_o_que_ja_foi_lancado(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $recorrencia = $this->salario($conta); // próxima: 05/10
 
         // Salário de outubro caiu dia 06, já lançado manualmente.
@@ -114,7 +114,7 @@ class VincularLancamentosRecorrenciaTest extends TestCase
     {
         $conta = Conta::factory()->create();
         $outra = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $recorrencia = $this->salario($conta);
 
         $deOutro = $this->lancamento($outra);
@@ -140,7 +140,7 @@ class VincularLancamentosRecorrenciaTest extends TestCase
         $recorrencia = $this->salario($dono);
 
         $intruso = Conta::factory()->create();
-        Sanctum::actingAs($intruso->user);
+        Sanctum::actingAs($intruso->user, ['*']);
 
         $this->getJson("/api/recorrencias/{$recorrencia->id}/lancamentos-candidatos")->assertStatus(403);
         $this->postJson("/api/recorrencias/{$recorrencia->id}/lancamentos", ['transacao_ids' => [1]])->assertStatus(403);
@@ -150,7 +150,7 @@ class VincularLancamentosRecorrenciaTest extends TestCase
     public function recorrencia_de_cartao_so_recebe_compras_do_mesmo_cartao(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $cartao = Cartao::create(['user_id' => $conta->user_id, 'account_id' => $conta->id, 'name' => 'Nubank', 'closing_day' => 10, 'due_day' => 20, 'active' => true]);
         $outroCartao = Cartao::create(['user_id' => $conta->user_id, 'account_id' => $conta->id, 'name' => 'Inter', 'closing_day' => 10, 'due_day' => 20, 'active' => true]);
 
@@ -171,7 +171,7 @@ class VincularLancamentosRecorrenciaTest extends TestCase
     public function lista_os_lancamentos_ja_vinculados(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $recorrencia = $this->salario($conta);
         $this->lancamento($conta, ['recurring_transaction_id' => $recorrencia->id, 'description' => 'Salário set']);
         $this->lancamento($conta, ['description' => 'Solto']);
@@ -186,7 +186,7 @@ class VincularLancamentosRecorrenciaTest extends TestCase
     public function desvincular_remove_so_o_vinculo(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $recorrencia = $this->salario($conta);
         $lancamento = $this->lancamento($conta, ['recurring_transaction_id' => $recorrencia->id]);
 

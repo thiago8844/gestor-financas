@@ -7,7 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
-Route::middleware(['auth:sanctum'])->group(function () {
+// Token limitado (agente) não entra aqui: ver SomenteSessaoCompleta.
+Route::middleware(['auth:sanctum', \App\Http\Middleware\SomenteSessaoCompleta::class])->group(function () {
 
     Route::post('/logout', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
@@ -193,12 +194,75 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::patch('/categorias/editar/{id}', [\App\Http\Controllers\CategoriaController::class, 'update']);
     Route::delete('/categorias/delete/{id}', [\App\Http\Controllers\CategoriaController::class, 'destroy']);
 
+    //TOKENS DE AGENTE (criados e revogados só pela tela)
+    Route::get('/tokens-agente', [\App\Http\Controllers\TokenAgenteController::class, 'index']);
+    Route::post('/tokens-agente', [\App\Http\Controllers\TokenAgenteController::class, 'store']);
+    Route::delete('/tokens-agente/{id}', [\App\Http\Controllers\TokenAgenteController::class, 'destroy'])->whereNumber('id');
+
+    //APLICATIVOS REMOTOS autorizados pelo login OAuth (claude.ai, ChatGPT)
+    Route::get('/conexoes-agente', [\App\Http\Controllers\ConexaoAgenteController::class, 'index']);
+    Route::patch('/conexoes-agente/{id}', [\App\Http\Controllers\ConexaoAgenteController::class, 'update'])->whereNumber('id');
+    Route::delete('/conexoes-agente/{id}', [\App\Http\Controllers\ConexaoAgenteController::class, 'destroy'])->whereNumber('id');
+
+    //LOTES DE LANÇAMENTOS (preparados por agentes, revisados aqui)
+    Route::prefix('lotes')->controller(\App\Http\Controllers\LoteAgenteController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::get('/{id}', 'show')->whereNumber('id');
+        Route::get('/{id}/documento', 'documento')->whereNumber('id');
+        Route::patch('/{id}', 'atualizar')->whereNumber('id');
+        Route::patch('/{id}/itens/{item}', 'atualizarItem')->whereNumber(['id', 'item']);
+        Route::post('/{id}/efetivar', 'efetivar')->whereNumber('id');
+        Route::post('/{id}/desfazer', 'desfazer')->whereNumber('id');
+        Route::delete('/{id}', 'descartar')->whereNumber('id');
+    });
+
     //CHATBOT
     Route::post('/chatbot', [\App\Http\Controllers\ChatbotController::class, 'chat']);
     Route::get('/prompt', \App\Http\Controllers\PromptController::class);
     Route::get('/chatbot/permission', [\App\Http\Controllers\ChatbotController::class, 'permission']);
 });
 
+
+// API DE AGENTE (MCP): cada rota exige uma habilidade. Escrita é sempre rascunho; só `efetivar` grava dinheiro.
+Route::prefix('agente/v1')
+    ->name('agente.')
+    ->middleware(['auth:sanctum', 'throttle:agente', \App\Http\Middleware\RegistrarOperacaoAgente::class])
+    ->group(function () {
+        $ofx = \App\Http\Controllers\Agente\OfxController::class;
+        $lotes = \App\Http\Controllers\Agente\LoteController::class;
+
+        Route::middleware('ability:' . \App\Support\Agente\Habilidades::LER)->group(function () use ($ofx, $lotes) {
+            Route::get('/contexto', \App\Http\Controllers\Agente\ContextoController::class)->name('contexto');
+            Route::get('/lancamentos', [\App\Http\Controllers\Agente\LancamentoController::class, 'index'])->name('lancamentos');
+            Route::get('/ofx', [$ofx, 'index'])->name('ofx.listar');
+            Route::get('/ofx/{id}', [$ofx, 'show'])->whereNumber('id')->name('ofx.ver');
+            Route::get('/lotes', [$lotes, 'index'])->name('lotes.listar');
+            Route::get('/lotes/{id}', [$lotes, 'show'])->whereNumber('id')->name('lotes.ver');
+            Route::get('/conciliacoes', [\App\Http\Controllers\Agente\ConciliacaoController::class, 'index'])->name('conciliacoes.listar');
+            Route::get('/conciliacoes/{id}', [\App\Http\Controllers\Agente\ConciliacaoController::class, 'show'])->whereNumber('id')->name('conciliacoes.ver');
+        });
+
+        Route::middleware('ability:' . \App\Support\Agente\Habilidades::RASCUNHO)->group(function () use ($ofx, $lotes) {
+            Route::post('/ofx', [$ofx, 'store'])->name('ofx.importar');
+            Route::post('/ofx/{id}/analisar', [$ofx, 'analisar'])->whereNumber('id')->name('ofx.analisar');
+            Route::patch('/ofx/{id}/itens', [$ofx, 'salvarItens'])->whereNumber('id')->name('ofx.itens');
+            Route::post('/ofx/{id}/regras', [$ofx, 'salvarRegra'])->whereNumber('id')->name('ofx.regra');
+            Route::post('/ofx/{id}/previa', [$ofx, 'previa'])->whereNumber('id')->name('ofx.previa');
+            Route::post('/categorias', [\App\Http\Controllers\Agente\CategoriaController::class, 'store'])->name('categorias.criar');
+            Route::post('/documentos', [\App\Http\Controllers\Agente\DocumentoController::class, 'store'])->name('documentos.enviar');
+            Route::post('/lotes', [$lotes, 'store'])->name('lotes.abrir');
+            Route::post('/conciliacoes', [\App\Http\Controllers\Agente\ConciliacaoController::class, 'store'])->name('conciliacoes.abrir');
+            Route::put('/lotes/{id}/itens', [$lotes, 'salvarItens'])->whereNumber('id')->name('lotes.itens');
+            Route::delete('/lotes/{id}', [$lotes, 'descartar'])->whereNumber('id')->name('lotes.descartar');
+            Route::post('/lotes/{id}/previa', [$lotes, 'previa'])->whereNumber('id')->name('lotes.previa');
+        });
+
+        Route::middleware('ability:' . \App\Support\Agente\Habilidades::EFETIVAR)->group(function () use ($ofx, $lotes) {
+            Route::post('/ofx/{id}/efetivar', [$ofx, 'efetivar'])->whereNumber('id')->name('ofx.efetivar');
+            Route::post('/lotes/{id}/efetivar', [$lotes, 'efetivar'])->whereNumber('id')->name('lotes.efetivar');
+            Route::post('/lotes/{id}/desfazer', [$lotes, 'desfazer'])->whereNumber('id')->name('lotes.desfazer');
+        });
+    });
 
 Route::post('/login', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'store'])
     ->name('login');

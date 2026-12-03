@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\OfxImportItemStatus;
 use App\Enums\TransactionType;
+use App\Support\Duplicatas\MotivoRevisao;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -18,7 +19,19 @@ class OfxImportItem extends Model
         'amount' => 'decimal:2',
         'transaction_date' => 'date:Y-m-d',
         'selecionada' => 'boolean',
+        'revisar' => 'boolean',
+        'candidatos' => 'array',
+        'editado_pelo_usuario_at' => 'datetime',
     ];
+
+    /** A dúvida "sem categoria" se resolve sozinha quando alguém escolhe uma. */
+    public function dispensarFaltaDeCategoria(): void
+    {
+        if ($this->motivo_revisao === MotivoRevisao::SEM_CATEGORIA && $this->category_id !== null) {
+            $this->revisar = false;
+            $this->motivo_revisao = null;
+        }
+    }
 
     public function ofxImport(): BelongsTo
     {

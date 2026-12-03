@@ -107,7 +107,18 @@ class ImportacaoOfxController extends Controller
             return response()->json(['message' => 'Só é possível editar itens pendentes.'], 422);
         }
 
-        $item->update($request->only(['descricao', 'account_id', 'category_id', 'budget_id', 'selecionada']));
+        $item->ofxImport->alterar(function () use ($request, $item) {
+            $item->fill($request->only(['descricao', 'account_id', 'category_id', 'budget_id', 'selecionada']));
+
+            // Escolher importar ou não é a resposta do usuário à dúvida.
+            if ($request->has('selecionada')) {
+                $item->revisar = false;
+            }
+
+            $item->dispensarFaltaDeCategoria();
+            $item->editado_pelo_usuario_at = now();
+            $item->save();
+        });
 
         return OfxImportItemResource::make($item->fresh(['categoria', 'orcamento', 'conta']));
     }
@@ -122,11 +133,28 @@ class ImportacaoOfxController extends Controller
             fn ($valor) => !is_null($valor)
         );
 
-        $atualizados = OfxImportItem::where('ofx_import_id', $importacaoId)
-            ->where('user_id', Auth::id())
-            ->where('status', OfxImportItemStatus::PENDENTE)
-            ->whereIn('id', $request->input('ids'))
-            ->update($dados);
+        $importacao = OfxImport::where('user_id', Auth::id())->find($importacaoId);
+
+        $atualizados = $importacao?->alterar(function (OfxImport $importacao) use ($request, $dados) {
+            $itens = $importacao->itens()
+                ->where('status', OfxImportItemStatus::PENDENTE)
+                ->whereIn('id', $request->input('ids'))
+                ->get();
+
+            foreach ($itens as $item) {
+                $item->fill($dados);
+
+                if (array_key_exists('selecionada', $dados)) {
+                    $item->revisar = false;
+                }
+
+                $item->dispensarFaltaDeCategoria();
+                $item->editado_pelo_usuario_at = now();
+                $item->save();
+            }
+
+            return $itens->count();
+        }) ?? 0;
 
         return response()->json(['message' => 'Itens atualizados com sucesso', 'atualizados' => $atualizados]);
     }

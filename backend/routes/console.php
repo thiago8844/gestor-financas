@@ -14,3 +14,6 @@ Schedule::command('recorrencias:gerar')->dailyAt('06:00');
 // Antes das notificações: fatura quitada automaticamente não deve gerar aviso de atraso.
 Schedule::command('faturas:quitar-automaticamente')->hourly();
 Schedule::command('notificacoes:gerar')->hourly();
+
+// Limpa tokens do acesso remoto já vencidos ou revogados.
+Schedule::command('passport:purge')->daily();

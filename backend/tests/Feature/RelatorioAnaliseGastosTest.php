@@ -51,7 +51,7 @@ class RelatorioAnaliseGastosTest extends TestCase
     public function divide_em_natureza_situacao_e_nao_conta_nada_duas_vezes(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $mercado = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Mercado']);
 
         $cartao = Cartao::create([
@@ -115,7 +115,7 @@ class RelatorioAnaliseGastosTest extends TestCase
     public function recorrencia_ja_lancada_nao_e_prevista_de_novo(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $recorrencia = CriarRecorrenciaTransacao::executar($conta->user_id, [
             'account_id' => $conta->id, 'default_status' => 'PENDING', 'type' => 'EXPENSE',
@@ -137,7 +137,7 @@ class RelatorioAnaliseGastosTest extends TestCase
     public function recorrencia_sem_valor_e_fixa_variavel_e_fica_fora_dos_totais(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         CriarRecorrenciaTransacao::executar($conta->user_id, [
             'account_id' => $conta->id, 'default_status' => 'PENDING', 'type' => 'EXPENSE',
@@ -156,7 +156,7 @@ class RelatorioAnaliseGastosTest extends TestCase
     public function base_pagamento_leva_compra_do_cartao_para_o_vencimento_da_fatura(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $cartao = Cartao::create([
             'user_id' => $conta->user_id, 'account_id' => $conta->id,
@@ -178,7 +178,7 @@ class RelatorioAnaliseGastosTest extends TestCase
     public function compara_com_o_periodo_anterior(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->gasto($conta, ['amount' => 100, 'date' => '2026-09-10']);
         $this->gasto($conta, ['amount' => 150, 'date' => '2026-10-05']);

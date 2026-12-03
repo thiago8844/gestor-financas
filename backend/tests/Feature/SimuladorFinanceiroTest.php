@@ -43,7 +43,7 @@ class SimuladorFinanceiroTest extends TestCase
             ? Conta::factory()->create(['user_id' => $mesmoUsuario->user_id, 'name' => $nome])
             : Conta::factory()->create(['name' => $nome]);
 
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         return $conta;
     }

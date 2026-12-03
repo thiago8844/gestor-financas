@@ -26,7 +26,7 @@ class RegraImportacaoOfxTest extends TestCase
     public function criar_regra_a_partir_de_uma_edicao(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $categoria = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Alimentação']);
 
         $response = $this->postJson('/api/regras-importacao-ofx/criar', [
@@ -52,7 +52,7 @@ class RegraImportacaoOfxTest extends TestCase
     public function aplicar_ao_lote_no_momento_da_criacao_afeta_outras_linhas_pendentes_da_mesma_importacao(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $categoria = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Alimentação']);
 
         $upload = $this->postJson('/api/importacoes-ofx', [
@@ -92,7 +92,7 @@ class RegraImportacaoOfxTest extends TestCase
     public function regra_ativa_e_aplicada_automaticamente_em_uma_importacao_nova(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $categoria = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Alimentação']);
 
         $this->postJson('/api/regras-importacao-ofx/criar', [
@@ -124,7 +124,7 @@ class RegraImportacaoOfxTest extends TestCase
     public function alternar_ativo_e_deletar_regra(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $regra = OfxImportRule::create([
             'user_id' => $conta->user_id,

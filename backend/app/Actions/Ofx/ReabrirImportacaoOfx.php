@@ -41,6 +41,9 @@ class ReabrirImportacaoOfx
                 'status' => OfxImportStatus::STAGED,
                 'undone_at' => null,
                 'finalizada_at' => null,
+                'versao' => $import->versao + 1,
+                'codigo_efetivacao_hash' => null,
+                'analisada_at' => $modo === self::ZERAR ? null : $import->analisada_at,
                 'imported_transactions' => 0,
                 'ignored_transactions' => 0,
                 'duplicate_transactions' => $import->itens()->where('status', OfxImportItemStatus::DUPLICADA)->count(),
@@ -52,8 +55,18 @@ class ReabrirImportacaoOfx
 
     private static function manterItens($itens): void
     {
+        $chave = fn ($item) => "{$item->account_id}:{$item->fitid}";
+        $importadas = $itens->where('status', OfxImportItemStatus::IMPORTADA)->whereNotNull('fitid')->map($chave)->all();
+
         foreach ($itens as $item) {
-            if ($item->status === OfxImportItemStatus::IMPORTADA) {
+            // Repetição de uma linha gravada por esta mesma importação: o lançamento que a barrou foi desfeito.
+            if ($item->status === OfxImportItemStatus::DUPLICADA && in_array($chave($item), $importadas, true)) {
+                $item->update([
+                    'status' => OfxImportItemStatus::PENDENTE,
+                    'selecionada' => true,
+                    'matched_transaction_id' => null,
+                ]);
+            } elseif ($item->status === OfxImportItemStatus::IMPORTADA) {
                 $item->update([
                     'status' => OfxImportItemStatus::PENDENTE,
                     'created_transaction_id' => null,
@@ -87,6 +100,10 @@ class ReabrirImportacaoOfx
                 'category_id' => null,
                 'budget_id' => null,
                 'regra_aplicada_id' => null,
+                'revisar' => false,
+                'motivo_revisao' => null,
+                'candidatos' => null,
+                'editado_pelo_usuario_at' => null,
             ]);
         }
 

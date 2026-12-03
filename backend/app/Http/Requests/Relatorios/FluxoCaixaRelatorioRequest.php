@@ -33,8 +33,8 @@ class FluxoCaixaRelatorioRequest extends FormRequest
             'agrupamento' => 'nullable|in:DAILY,WEEKLY,MONTHLY',
 
             // Mais filtros
-            'category_id' => 'nullable|integer|exists:categories,id',
-            'budget_id' => 'nullable|integer|exists:budgets,id',
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('user_id', $this->user()->id)],
+            'budget_id' => ['nullable', 'integer', Rule::exists('budgets', 'id')->where('user_id', $this->user()->id)],
             'type' => 'nullable|in:INCOME,EXPENSE',
             'status' => 'nullable|in:PAID,PENDING',
             'valor_minimo' => 'nullable|numeric|min:0',
@@ -54,6 +54,8 @@ class FluxoCaixaRelatorioRequest extends FormRequest
             'data_final.after_or_equal' => 'A data final não pode ser antes da data inicial.',
             'conta_ids.array' => 'As contas devem ser enviadas como uma lista.',
             'conta_ids.*.exists' => 'Uma das contas selecionadas não existe.',
+            'category_id.exists' => 'A categoria selecionada não existe.',
+            'budget_id.exists' => 'O orçamento selecionado não existe.',
             'regime.in' => 'O regime deve ser CAIXA ou COMPETENCIA.',
             'valor_maximo.gte' => 'O valor máximo deve ser maior ou igual ao valor mínimo.',
         ];

@@ -23,7 +23,7 @@ class ParcelasCartaoTest extends TestCase
         parent::setUp();
 
         $this->conta = Conta::factory()->create();
-        Sanctum::actingAs($this->conta->user);
+        Sanctum::actingAs($this->conta->user, ['*']);
 
         // Fecha dia 24, vence dia 1: o dia 24 ainda entra na fatura que fecha em 24.
         $this->cartao = Cartao::create([

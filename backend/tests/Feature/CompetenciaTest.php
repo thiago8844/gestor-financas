@@ -27,7 +27,7 @@ class CompetenciaTest extends TestCase
         parent::setUp();
 
         $this->conta = Conta::factory()->create();
-        Sanctum::actingAs($this->conta->user);
+        Sanctum::actingAs($this->conta->user, ['*']);
 
         $this->cartao = Cartao::create([
             'user_id' => $this->conta->user_id, 'account_id' => $this->conta->id,

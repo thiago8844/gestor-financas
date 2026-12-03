@@ -36,9 +36,9 @@ class TransacaoCartaoRequest extends FormRequest
             'amount' => ['required', 'numeric', 'min:0.01', 'max:999999999.99'],
             'accrual_date' => ['required', 'date'],
             'installment_total' => ['nullable', 'integer', 'min:1', 'max:60'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('user_id', Auth::id())],
             'category_name' => ['nullable', 'string', 'max:100'],
-            'budget_id' => ['nullable', 'integer', 'exists:budgets,id'],
+            'budget_id' => ['nullable', 'integer', Rule::exists('budgets', 'id')->where('user_id', Auth::id())],
             // Onde caem os centavos que sobram da divisão (cada banco/vendedor faz de um jeito).
             'modo_centavos' => ['nullable', Rule::in(DividirParcelas::MODOS)],
             // Valores exatos de cada parcela, quando conferidos com o banco. Opcional: sem ele o total é dividido.

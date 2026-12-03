@@ -44,7 +44,7 @@ class RecorrenciaCartaoTest extends TestCase
     public function cria_recorrencia_no_cartao_usando_a_conta_do_cartao_e_nascendo_pendente(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $cartao = $this->cartao($conta);
 
         // Mesmo mandando "paga" e outra conta, o servidor ignora: no cartão a baixa é da fatura.
@@ -62,7 +62,7 @@ class RecorrenciaCartaoTest extends TestCase
     public function cria_no_cartao_sem_mandar_conta_nem_status(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $cartao = $this->cartao($conta);
 
         $this->postJson('/api/recorrencias/criar', $this->payload(['card_id' => $cartao->id]))
@@ -73,7 +73,7 @@ class RecorrenciaCartaoTest extends TestCase
     public function recusa_receita_valor_variavel_e_cartao_de_outro_usuario(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $cartao = $this->cartao($conta);
         $cartaoDeOutro = $this->cartao(Conta::factory()->create());
 
@@ -93,7 +93,7 @@ class RecorrenciaCartaoTest extends TestCase
     public function gera_a_compra_dentro_da_fatura_certa_de_cada_ocorrencia(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $cartao = $this->cartao($conta); // fecha dia 10, vence dia 20 do mesmo mês
         $this->postJson('/api/recorrencias/criar', $this->payload(['card_id' => $cartao->id]))->assertStatus(201);
 
@@ -127,7 +127,7 @@ class RecorrenciaCartaoTest extends TestCase
     public function duas_ocorrencias_na_mesma_fatura_reaproveitam_a_fatura(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $cartao = $this->cartao($conta, ['closing_day' => 28, 'due_day' => 5]);
         // Semanal: várias compras no mesmo ciclo da fatura.
         $this->postJson('/api/recorrencias/criar', $this->payload([
@@ -145,7 +145,7 @@ class RecorrenciaCartaoTest extends TestCase
     public function pode_mudar_uma_recorrencia_de_conta_para_cartao_e_de_volta(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $cartao = $this->cartao($conta);
 
         $id = $this->postJson('/api/recorrencias/criar', $this->payload(['account_id' => $conta->id, 'default_status' => 'PENDING']))
@@ -162,7 +162,7 @@ class RecorrenciaCartaoTest extends TestCase
     public function nao_deixa_excluir_cartao_com_recorrencia_vinculada(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $cartao = $this->cartao($conta);
         $this->postJson('/api/recorrencias/criar', $this->payload(['card_id' => $cartao->id]))->assertStatus(201);
 
@@ -175,7 +175,7 @@ class RecorrenciaCartaoTest extends TestCase
     {
         // O formulário sempre envia days_of_week: [] — só a frequência semanal usa esse campo.
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->postJson('/api/recorrencias/criar', $this->payload([
             'account_id' => $conta->id, 'default_status' => 'PENDING', 'days_of_week' => [],

@@ -118,7 +118,7 @@ class NotificacaoTest extends TestCase
             'dedupe_key' => 'fatura_vencida:transacao:2',
         ]);
 
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $response = $this->getJson('/api/notificacoes');
 
@@ -141,11 +141,11 @@ class NotificacaoTest extends TestCase
             'dedupe_key' => 'fatura_vencida:transacao:1',
         ]);
 
-        Sanctum::actingAs($outraConta->user);
+        Sanctum::actingAs($outraConta->user, ['*']);
         $this->patchJson("/api/notificacoes/{$notificacao->id}/marcar-lida")
             ->assertStatus(403);
 
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->patchJson("/api/notificacoes/{$notificacao->id}/marcar-lida")
             ->assertStatus(200);
 
@@ -173,7 +173,7 @@ class NotificacaoTest extends TestCase
             'dedupe_key' => 'fatura_vencida:transacao:2',
         ]);
 
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->patchJson('/api/notificacoes/marcar-todas-lidas')->assertStatus(200);
 

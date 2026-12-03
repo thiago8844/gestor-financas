@@ -24,7 +24,7 @@ class OrcamentoTest extends TestCase
     public function cria_orcamento_pontual_com_intervalo_de_datas(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $response = $this->postJson('/api/orcamentos/criar', [
             'name' => 'Viagem Argentina',
@@ -44,7 +44,7 @@ class OrcamentoTest extends TestCase
     public function orcamento_recorrente_exige_frequencia_e_data_inicio(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $response = $this->postJson('/api/orcamentos/criar', [
             'name' => 'Lazer',
@@ -231,7 +231,7 @@ class OrcamentoTest extends TestCase
             'type' => 'ONE_TIME',
         ]);
 
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $response = $this->getJson('/api/orcamentos');
 

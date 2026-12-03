@@ -33,7 +33,7 @@ class ConciliacaoTest extends TestCase
         Storage::fake('local');
 
         $this->conta = Conta::factory()->create(['role' => 'conta corrente']);
-        Sanctum::actingAs($this->conta->user);
+        Sanctum::actingAs($this->conta->user, ['*']);
     }
 
     protected function tearDown(): void
@@ -527,7 +527,7 @@ class ConciliacaoTest extends TestCase
         $id = $revisao['conciliacao']['id'];
         $itemId = $revisao['itens'][0]['id'];
 
-        Sanctum::actingAs(Conta::factory()->create()->user);
+        Sanctum::actingAs(Conta::factory()->create()->user, ['*']);
 
         $this->getJson("/api/conciliacoes/{$id}")->assertStatus(403);
         $this->postJson("/api/conciliacoes/{$id}/itens/{$itemId}/adiar")->assertStatus(403);

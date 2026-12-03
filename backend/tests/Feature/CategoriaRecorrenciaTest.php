@@ -48,7 +48,7 @@ class CategoriaRecorrenciaTest extends TestCase
     public function salva_a_categoria_escolhida_ao_criar_a_recorrencia(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $categoria = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Saúde']);
 
         // O front manda o id como string (vem de um input/select).
@@ -63,7 +63,7 @@ class CategoriaRecorrenciaTest extends TestCase
     public function cria_a_categoria_pelo_nome_quando_ela_nao_existe(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->postJson('/api/recorrencias/criar', $this->payload([
             'account_id' => $conta->id, 'category_id' => null, 'category_name' => 'Lazer',
@@ -78,7 +78,7 @@ class CategoriaRecorrenciaTest extends TestCase
     public function recusa_categoria_de_outro_usuario(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $deOutro = Categoria::create(['user_id' => Conta::factory()->create()->user_id, 'name' => 'Alheia']);
 
         $this->postJson('/api/recorrencias/criar', $this->payload([
@@ -90,7 +90,7 @@ class CategoriaRecorrenciaTest extends TestCase
     public function edicao_mostra_e_atualiza_a_categoria(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $saude = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Saúde']);
         $lazer = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Lazer']);
 

@@ -28,7 +28,7 @@ class EmprestimoAjusteTest extends TestCase
 
         $this->user = User::factory()->create();
         $this->conta = Conta::factory()->create(['user_id' => $this->user->id]);
-        Sanctum::actingAs($this->user);
+        Sanctum::actingAs($this->user, ['*']);
     }
 
     private function criar(array $extra = []): Emprestimo
@@ -261,7 +261,7 @@ class EmprestimoAjusteTest extends TestCase
         $this->ajustar($semConta, ['type' => 'AMORTIZACAO', 'amount' => 100])->assertStatus(422);
         $this->ajustar($semConta, ['type' => 'AMORTIZACAO', 'amount' => 100, 'account_id' => $this->conta->id])->assertOk();
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['*']);
         $this->ajustar($semConta, ['type' => 'AMORTIZACAO', 'amount' => 100])->assertStatus(403);
         $this->ajustar($semConta, ['type' => 'AMORTIZACAO', 'amount' => 100], 'ajustes/simular')->assertStatus(403);
     }

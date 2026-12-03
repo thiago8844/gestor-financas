@@ -26,9 +26,12 @@ class EmprestimoTest extends TestCase
     {
         parent::setUp();
 
+        // As datas de referência abaixo são fixas; sem congelar o relógio os contratos passam a nascer atrasados.
+        $this->travelTo('2026-11-10 12:00:00');
+
         $this->user = User::factory()->create();
         $this->conta = Conta::factory()->create(['user_id' => $this->user->id]);
-        Sanctum::actingAs($this->user);
+        Sanctum::actingAs($this->user, ['*']);
     }
 
     /** Empréstimo de referência: R$ 5.000 a 2% a.m. simples, só juros, dia 26. */
@@ -290,7 +293,7 @@ class EmprestimoTest extends TestCase
         $emprestimo = $this->criar();
         $parcela = $emprestimo->parcelas->first();
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['*']);
 
         $this->getJson("/api/emprestimos/{$emprestimo->id}")->assertStatus(403);
         $this->deleteJson("/api/emprestimos/deletar/{$emprestimo->id}")->assertStatus(403);
@@ -425,7 +428,7 @@ class EmprestimoTest extends TestCase
         $this->postJson("/api/emprestimos/{$quitado->id}/cancelar")->assertStatus(422);
 
         $outro = $this->criar();
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['*']);
         $this->postJson("/api/emprestimos/{$outro->id}/cancelar")->assertStatus(403);
     }
 
@@ -444,7 +447,7 @@ class EmprestimoTest extends TestCase
         $this->assertEquals(5000, $principal['amount']);
         $this->assertSame($this->conta->name, $principal['account']['name']);
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['*']);
         $this->getJson("/api/emprestimos/{$emprestimo->id}/lancamentos")->assertStatus(403);
     }
 }

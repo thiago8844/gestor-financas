@@ -31,7 +31,7 @@ class RelatorioResultadoFinanceiroTest extends TestCase
     public function resumo_calcula_receitas_despesas_resultado_e_margem(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->criarTransacao($conta, ['type' => 'INCOME', 'amount' => 12500, 'date' => '2026-06-05', 'due_date' => '2026-06-05']);
         $this->criarTransacao($conta, ['type' => 'EXPENSE', 'amount' => 9300, 'date' => '2026-06-10', 'due_date' => '2026-06-10']);
@@ -51,7 +51,7 @@ class RelatorioResultadoFinanceiroTest extends TestCase
     public function agrupa_despesas_por_categoria_com_percentual_e_embute_transacoes(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $moradia = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Moradia']);
         $alimentacao = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Alimentação']);
 
@@ -79,7 +79,7 @@ class RelatorioResultadoFinanceiroTest extends TestCase
     public function transacoes_sem_categoria_ficam_agrupadas_como_sem_categoria(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->criarTransacao($conta, ['type' => 'EXPENSE', 'amount' => 50, 'category_id' => null]);
 
@@ -96,7 +96,7 @@ class RelatorioResultadoFinanceiroTest extends TestCase
     public function compara_categoria_com_periodo_anterior(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $moradia = Categoria::create(['user_id' => $conta->user_id, 'name' => 'Moradia']);
 
         // Período anterior (maio): 3.050 em Moradia
@@ -121,7 +121,7 @@ class RelatorioResultadoFinanceiroTest extends TestCase
     public function serie_mensal_agrupa_receitas_e_despesas_por_mes(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->criarTransacao($conta, ['type' => 'INCOME', 'amount' => 1000, 'date' => '2026-06-05', 'due_date' => '2026-06-05']);
         $this->criarTransacao($conta, ['type' => 'INCOME', 'amount' => 2000, 'date' => '2026-07-05', 'due_date' => '2026-07-05']);
@@ -141,7 +141,7 @@ class RelatorioResultadoFinanceiroTest extends TestCase
     public function exige_data_inicial_e_data_final(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $response = $this->getJson('/api/relatorios/resultado-financeiro');
 
@@ -153,7 +153,7 @@ class RelatorioResultadoFinanceiroTest extends TestCase
     public function filtra_por_multiplas_contas(): void
     {
         $contaA = Conta::factory()->create();
-        Sanctum::actingAs($contaA->user);
+        Sanctum::actingAs($contaA->user, ['*']);
         $contaB = Conta::factory()->create(['user_id' => $contaA->user_id]);
         $contaC = Conta::factory()->create(['user_id' => $contaA->user_id]);
 

@@ -86,7 +86,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function projeta_saldo_mes_a_mes_com_pendentes_e_ignora_o_que_ja_foi_pago(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 3000);
 
         $this->transacao($conta, ['type' => 'INCOME', 'amount' => 5000, 'due_date' => '2026-11-05', 'description' => 'Salário']);
@@ -112,7 +112,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function projeta_ocorrencias_futuras_de_recorrencia_sem_duplicar_as_ja_geradas(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 10000);
 
         $this->recorrencia($conta); // próxima: 15/10, depois 15/11, 15/12
@@ -128,7 +128,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function fonte_lancadas_mostra_o_saldo_se_pagasse_so_o_consolidado_hoje(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 10000);
         $cartao = $this->cartao($conta);
 
@@ -156,7 +156,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function parcelas_do_cartao_compoem_uma_unica_saida_por_fatura(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 5000);
         $cartao = $this->cartao($conta);
 
@@ -187,7 +187,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function recorrencia_no_cartao_cai_na_fatura_certa_junto_das_compras_existentes(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 5000);
         $cartao = $this->cartao($conta);
 
@@ -216,7 +216,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function recorrencia_variavel_entra_sem_valor_e_so_vira_estimativa_quando_pedido(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 5000);
 
         $energia = $this->recorrencia($conta, ['description' => 'Energia', 'amount' => null]);
@@ -248,7 +248,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function alerta_quando_o_saldo_fica_negativo_antes_da_entrada_prevista(): void
     {
         $conta = Conta::factory()->create(['name' => 'Corrente']);
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 1000);
 
         $this->transacao($conta, ['amount' => 1450, 'due_date' => '2026-10-15', 'description' => 'Aluguel']);
@@ -267,7 +267,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function vencidos_pendentes_pesam_no_saldo_a_partir_de_hoje(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 1000);
         $this->transacao($conta, ['amount' => 300, 'due_date' => '2026-10-01', 'description' => 'Atrasada']);
 
@@ -285,7 +285,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     {
         $contaA = Conta::factory()->create();
         $contaB = Conta::factory()->create(['user_id' => $contaA->user_id]);
-        Sanctum::actingAs($contaA->user);
+        Sanctum::actingAs($contaA->user, ['*']);
         $this->saldo($contaA, 1000);
         $this->saldo($contaB, 9000);
         $this->transacao($contaA, ['amount' => 100]);
@@ -301,7 +301,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function exige_data_final_futura(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->getJson('/api/relatorios/compromissos-futuros')->assertStatus(422);
         $this->relatorio(['data_final' => '2026-10-01'])->assertStatus(422);
@@ -315,7 +315,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
         $this->transacao($outra, ['amount' => 400]);
 
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $resposta = $this->relatorio()->assertOk();
 
@@ -327,7 +327,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function modo_somente_despesas_mostra_o_saldo_se_pagar_tudo_hoje(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 3000);
         $this->transacao($conta, ['amount' => 1200, 'due_date' => '2026-10-20']);
         $this->transacao($conta, ['amount' => 800, 'due_date' => '2026-11-05']);
@@ -347,7 +347,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function modo_somente_receitas_mostra_o_saldo_sem_pagar_nada(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 3000);
         $this->transacao($conta, ['amount' => 1200, 'due_date' => '2026-10-20']);
         $this->transacao($conta, ['type' => 'INCOME', 'amount' => 5000, 'due_date' => '2026-11-10']);
@@ -362,7 +362,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function modo_ambos_calcula_o_resultado_mensal_livre(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
         $this->saldo($conta, 3000);
         $this->transacao($conta, ['type' => 'INCOME', 'amount' => 5000, 'due_date' => '2026-11-10']);
         $this->transacao($conta, ['amount' => 3900, 'due_date' => '2026-11-15']);
@@ -378,7 +378,7 @@ class RelatorioCompromissosFuturosTest extends TestCase
     public function rejeita_um_modo_de_projecao_desconhecido(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->relatorio(['tipos' => 'TUDO'])->assertStatus(422);
     }

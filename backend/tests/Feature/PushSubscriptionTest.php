@@ -24,7 +24,7 @@ class PushSubscriptionTest extends TestCase
     public function registra_inscricao_sem_duplicar_o_mesmo_endpoint(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['*']);
 
         $this->postJson('/api/push/inscricoes', $this->payload())->assertCreated();
         $this->postJson('/api/push/inscricoes', $this->payload())->assertCreated();
@@ -38,14 +38,14 @@ class PushSubscriptionTest extends TestCase
         $dono = User::factory()->create();
         $outro = User::factory()->create();
 
-        Sanctum::actingAs($dono);
+        Sanctum::actingAs($dono, ['*']);
         $this->postJson('/api/push/inscricoes', $this->payload())->assertCreated();
 
-        Sanctum::actingAs($outro);
+        Sanctum::actingAs($outro, ['*']);
         $this->deleteJson('/api/push/inscricoes', ['endpoint' => 'https://push.example.com/abc'])->assertOk();
         $this->assertEquals(1, PushSubscription::count());
 
-        Sanctum::actingAs($dono);
+        Sanctum::actingAs($dono, ['*']);
         $this->deleteJson('/api/push/inscricoes', ['endpoint' => 'https://push.example.com/abc'])->assertOk();
         $this->assertEquals(0, PushSubscription::count());
     }
@@ -55,7 +55,7 @@ class PushSubscriptionTest extends TestCase
     {
         $this->postJson('/api/push/inscricoes', $this->payload())->assertUnauthorized();
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['*']);
         $this->postJson('/api/push/inscricoes', ['endpoint' => 'nao-e-url'])->assertUnprocessable();
     }
 
@@ -63,7 +63,7 @@ class PushSubscriptionTest extends TestCase
     public function devolve_a_chave_publica(): void
     {
         config(['webpush.vapid.public_key' => 'CHAVE']);
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['*']);
 
         $this->getJson('/api/push/chave-publica')->assertOk()->assertJson(['public_key' => 'CHAVE']);
     }

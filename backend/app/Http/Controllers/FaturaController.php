@@ -6,6 +6,7 @@ use App\Actions\Faturas\Exceptions\OperacaoFaturaException;
 use App\Actions\Faturas\AjustarFechamentoFatura;
 use App\Actions\Faturas\LancarNaFatura;
 use App\Actions\Faturas\PagarFatura;
+use App\Actions\Faturas\RegistrarAuditoriaFatura;
 use App\Actions\Faturas\ReverterPagamentoFatura;
 use App\Http\Resources\AuditoriaFaturaResource;
 use App\Http\Resources\FaturaResource;
@@ -194,17 +195,8 @@ class FaturaController extends Controller
             'bank_total.required' => 'Informe o total da fatura segundo o banco.',
         ]);
 
-        $totalApp = $fatura->resumoValores()['total'];
-
-        $auditoria = AuditoriaFatura::create([
-            'user_id' => $fatura->user_id,
-            'invoice_id' => $fatura->id,
-            'bank_total' => round((float) $dados['bank_total'], 2),
-            'app_total' => $totalApp,
-            'difference' => round((float) $dados['bank_total'] - $totalApp, 2),
-            'note' => $dados['note'] ?? null,
-        ]);
-
+        $auditoria = RegistrarAuditoriaFatura::executar($fatura, (float) $dados['bank_total'], $dados['note'] ?? null);
+        $totalApp = (float) $auditoria->app_total;
         $diferenca = (float) $auditoria->difference;
 
         return AuditoriaFaturaResource::make($auditoria)

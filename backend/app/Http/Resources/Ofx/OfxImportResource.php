@@ -19,6 +19,7 @@ class OfxImportResource extends JsonResource
             'original_filename' => $this->original_filename,
             'ofx_version' => $this->ofx_version,
             'status' => $this->status,
+            'versao' => $this->versao,
             'period_start' => $this->period_start?->toDateString(),
             'period_end' => $this->period_end?->toDateString(),
             'total_transactions' => $this->total_transactions,

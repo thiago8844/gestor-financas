@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Ofx;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class CriarRegraOfxRequest extends FormRequest
 {
@@ -36,10 +38,10 @@ class CriarRegraOfxRequest extends FormRequest
             'tipo' => 'nullable|in:INCOME,EXPENSE',
 
             'descricao' => 'nullable|string|max:255',
-            'category_id' => 'nullable|integer|exists:categories,id',
-            'budget_id' => 'nullable|integer|exists:budgets,id',
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('user_id', Auth::id())],
+            'budget_id' => ['nullable', 'integer', Rule::exists('budgets', 'id')->where('user_id', Auth::id())],
 
-            'ofx_import_id' => 'nullable|integer|exists:ofx_imports,id',
+            'ofx_import_id' => ['nullable', 'integer', Rule::exists('ofx_imports', 'id')->where('user_id', Auth::id())],
             'aplicar_ao_lote' => 'nullable|boolean',
         ];
     }

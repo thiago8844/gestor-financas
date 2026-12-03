@@ -40,6 +40,18 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Acesso remoto de agentes (MCP): sessão própria do login OAuth, separada da API,
+        // e o token que o aplicativo autorizado apresenta em /mcp.
+        'mcp_web' => [
+            'driver' => 'session',
+            'provider' => 'usuarios_mcp',
+        ],
+
+        'mcp' => [
+            'driver' => 'passport',
+            'provider' => 'usuarios_mcp',
+        ],
     ],
 
     /*
@@ -63,6 +75,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', App\Models\User::class),
+        ],
+
+        'usuarios_mcp' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\UsuarioMcp::class,
         ],
 
         // 'users' => [

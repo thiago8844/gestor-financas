@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Ofx;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ImportarOfxRequest extends FormRequest
 {
@@ -21,7 +23,7 @@ class ImportarOfxRequest extends FormRequest
     {
         return [
             'arquivo' => 'required|file|max:5120',
-            'conta_id' => 'nullable|integer|exists:accounts,id',
+            'conta_id' => ['nullable', 'integer', Rule::exists('accounts', 'id')->where('user_id', Auth::id())],
             'lembrar_conta' => 'nullable|boolean',
         ];
     }

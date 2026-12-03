@@ -24,7 +24,7 @@ class EmprestimoRefazerContratoTest extends TestCase
 
         $this->user = User::factory()->create();
         $this->conta = Conta::factory()->create(['user_id' => $this->user->id]);
-        Sanctum::actingAs($this->user);
+        Sanctum::actingAs($this->user, ['*']);
     }
 
     private function payload(array $extra = []): array
@@ -116,7 +116,7 @@ class EmprestimoRefazerContratoTest extends TestCase
 
         $this->putJson("/api/emprestimos/{$emprestimo->id}/contrato", $this->payload(['modality' => 'PRICE', 'installments' => null]))->assertStatus(422);
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['*']);
         $this->putJson("/api/emprestimos/{$emprestimo->id}/contrato", $this->payload(["account_id" => null]))->assertStatus(403);
     }
 }

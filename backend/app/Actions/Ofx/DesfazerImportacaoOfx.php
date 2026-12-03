@@ -32,6 +32,7 @@ class DesfazerImportacaoOfx
             $import->update([
                 'status' => OfxImportStatus::UNDONE,
                 'undone_at' => now(),
+                'versao' => $import->versao + 1,
             ]);
 
             return $import->fresh(['itens', 'conta']);

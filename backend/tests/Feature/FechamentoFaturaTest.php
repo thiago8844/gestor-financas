@@ -23,7 +23,7 @@ class FechamentoFaturaTest extends TestCase
         parent::setUp();
 
         $this->conta = Conta::factory()->create();
-        Sanctum::actingAs($this->conta->user);
+        Sanctum::actingAs($this->conta->user, ['*']);
 
         // Vence dia 1, fecha 7 dias antes (dia 24 do mês anterior).
         $this->cartao = Cartao::create([

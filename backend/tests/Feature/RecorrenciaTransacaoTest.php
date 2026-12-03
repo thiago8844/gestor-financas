@@ -23,7 +23,7 @@ class RecorrenciaTransacaoTest extends TestCase
     public function cria_recorrencia_mensal_com_valor_fixo_nascendo_paga(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $response = $this->postJson('/api/recorrencias/criar', [
             'account_id' => $conta->id,
@@ -50,7 +50,7 @@ class RecorrenciaTransacaoTest extends TestCase
     public function nao_permite_nascer_paga_sem_valor_fixo(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $response = $this->postJson('/api/recorrencias/criar', [
             'account_id' => $conta->id,
@@ -70,7 +70,7 @@ class RecorrenciaTransacaoTest extends TestCase
     public function permite_nascer_pendente_sem_valor_fixo(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $response = $this->postJson('/api/recorrencias/criar', [
             'account_id' => $conta->id,

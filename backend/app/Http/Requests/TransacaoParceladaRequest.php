@@ -5,6 +5,8 @@ namespace App\Http\Requests;
 use App\Enums\TransactionStatus;
 use App\Support\DividirParcelas;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class TransacaoParceladaRequest extends FormRequest
 {
@@ -24,11 +26,11 @@ class TransacaoParceladaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'account_id' => 'required|integer|exists:accounts,id',
+            'account_id' => ['required', 'integer', Rule::exists('accounts', 'id')->where('user_id', Auth::id())],
             'type' => 'required|in:INCOME,EXPENSE',
-            'category_id' => 'nullable|integer|exists:categories,id',
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('user_id', Auth::id())],
             'category_name' => 'nullable|string|max:100',
-            'budget_id' => 'nullable|integer|exists:budgets,id',
+            'budget_id' => ['nullable', 'integer', Rule::exists('budgets', 'id')->where('user_id', Auth::id())],
             'description' => 'required|string|max:255',
             // Dia da compra: o valor total do parcelamento entra na competência desta data.
             'accrual_date' => 'nullable|date',

@@ -35,7 +35,7 @@ class DashboardDespesasFuturasTest extends TestCase
     public function separa_pago_e_a_pagar_sem_contar_nada_duas_vezes(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $cartao = Cartao::create([
             'user_id' => $conta->user_id, 'account_id' => $conta->id,
@@ -94,7 +94,7 @@ class DashboardDespesasFuturasTest extends TestCase
     public function fonte_separa_o_ja_lancado_das_recorrencias_ainda_nao_lancadas(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         Transacao::create([
             'user_id' => $conta->user_id, 'account_id' => $conta->id, 'type' => 'EXPENSE',
@@ -133,7 +133,7 @@ class DashboardDespesasFuturasTest extends TestCase
     public function fatura_paga_vira_pago_e_sai_do_a_pagar(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $cartao = Cartao::create([
             'user_id' => $conta->user_id, 'account_id' => $conta->id,
@@ -161,7 +161,7 @@ class DashboardDespesasFuturasTest extends TestCase
     public function exige_data_final_futura(): void
     {
         $conta = Conta::factory()->create();
-        Sanctum::actingAs($conta->user);
+        Sanctum::actingAs($conta->user, ['*']);
 
         $this->getJson('/api/dashboard/despesas-futuras')->assertStatus(422);
         $this->getJson('/api/dashboard/despesas-futuras?data_final=2026-01-01')->assertStatus(422);

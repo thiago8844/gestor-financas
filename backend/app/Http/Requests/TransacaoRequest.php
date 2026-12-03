@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class TransacaoRequest extends FormRequest
 {
@@ -23,18 +25,18 @@ class TransacaoRequest extends FormRequest
     {
         return [
             // Campos obrigatórios
-            'account_id' => 'required|integer|exists:accounts,id',
+            'account_id' => ['required', 'integer', Rule::exists('accounts', 'id')->where('user_id', Auth::id())],
             'amount' => 'required|numeric|min:0.01|max:999999999.99',
             'type' => 'required|in:INCOME,EXPENSE',
             'date' => 'required_if:status,PAID|date|nullable',
             'due_date' => 'nullable',
             // Competência: dia em que a compra/ganho aconteceu. Vazio = usa a data da transação.
             'accrual_date' => 'nullable|date',
-            'category_id' => 'nullable|integer|exists:categories,id',
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('user_id', Auth::id())],
             'category_name' => 'nullable|string|max:100',
             'description' => 'nullable|string|max:255',
             'status' => 'nullable|in:PENDING,PAID',
-            'budget_id' => 'nullable|integer|exists:budgets,id',
+            'budget_id' => ['nullable', 'integer', Rule::exists('budgets', 'id')->where('user_id', Auth::id())],
             
             // Parcelas (opcionais) TODO: MOVER PRA PARCELAMENTO REQUEST
             // 'is_installment' => 'nullable|boolean',

@@ -13,7 +13,6 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Sleep;
 
 class ContaController extends Controller
 {
@@ -23,7 +22,6 @@ class ContaController extends Controller
     public function index(Request $request)
     {
         $query = Conta::where('user_id', Auth::id());
-        sleep(1.5);
         if($request->filled('active')) {
            $query->where('active', filter_var($request->active, FILTER_VALIDATE_BOOLEAN));     
         }
@@ -83,7 +81,9 @@ class ContaController extends Controller
             return response()->json(['message' => 'Conta criada com sucesso', 'conta' => $conta], 201);
         } catch (Exception $e) {
             DB::rollBack();
-            return response()->json(['message' => $e->getMessage()], 500);
+            report($e);
+
+            return response()->json(['message' => 'Não foi possível salvar a conta.'], 500);
         }
     }
 
@@ -137,7 +137,9 @@ class ContaController extends Controller
         } catch (Exception  $e) {
 
             DB::rollBack();
-            return response()->json(['message' => $e->getMessage()], 500);
+            report($e);
+
+            return response()->json(['message' => 'Não foi possível salvar a conta.'], 500);
         }
     }
 

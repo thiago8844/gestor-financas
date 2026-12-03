@@ -24,7 +24,7 @@ class ParcelasGrupoTest extends TestCase
         parent::setUp();
 
         $this->conta = Conta::factory()->create();
-        Sanctum::actingAs($this->conta->user);
+        Sanctum::actingAs($this->conta->user, ['*']);
 
         $this->cartao = Cartao::create([
             'user_id' => $this->conta->user_id, 'account_id' => $this->conta->id,
@@ -158,7 +158,7 @@ class ParcelasGrupoTest extends TestCase
     public function nao_edita_grupo_de_outro_usuario(): void
     {
         $grupo = $this->grupoNoCartao();
-        Sanctum::actingAs(Conta::factory()->create()->user);
+        Sanctum::actingAs(Conta::factory()->create()->user, ['*']);
 
         $this->getJson("/api/transacoes/grupos/{$grupo}")->assertNotFound();
         $this->putJson("/api/transacoes/grupos/{$grupo}", ['description' => 'x'])->assertNotFound();

@@ -38,7 +38,7 @@ class RecorrenciaTransacaoRequest extends FormRequest
     {
         return [
             // Com cartão, a conta é a vinculada a ele (definida no servidor).
-            'account_id' => 'required_without:card_id|nullable|integer|exists:accounts,id',
+            'account_id' => ['required_without:card_id', 'nullable', 'integer', Rule::exists('accounts', 'id')->where('user_id', $this->user()->id)],
             'card_id' => ['nullable', 'integer', Rule::exists('cards', 'id')->where('user_id', $this->user()->id)],
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('user_id', $this->user()->id)],
             'category_name' => 'nullable|string|max:100',

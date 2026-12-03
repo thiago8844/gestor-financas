@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class AtualizarValorTransacaoRequest extends FormRequest
 {
@@ -25,7 +27,7 @@ class AtualizarValorTransacaoRequest extends FormRequest
             'amount' => ['required', 'numeric', 'min:0.01', 'max:999999999.99'],
             // Opcionais: a tela de edição de despesa de cartão também ajusta descrição e categoria.
             'description' => ['sometimes', 'string', 'max:255'],
-            'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
+            'category_id' => ['sometimes', 'nullable', 'integer', Rule::exists('categories', 'id')->where('user_id', Auth::id())],
             // Data da compra (competência). Não muda fatura nem vencimento.
             'accrual_date' => ['sometimes', 'required', 'date'],
         ];
