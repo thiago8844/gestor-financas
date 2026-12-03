@@ -38,7 +38,10 @@ export function EditarDespesaCartaoForm({ despesa }: Props) {
   const navigate = useNavigate();
   const { invalidateFormularios } = useCacheUtils();
 
+  const dataCompraOriginal = despesa.accrual_date?.slice(0, 10) ?? "";
+
   const {
+    register,
     control,
     handleSubmit,
     setError,
@@ -49,14 +52,20 @@ export function EditarDespesaCartaoForm({ despesa }: Props) {
     defaultValues: {
       // @ts-expect-error InputMoeda trabalha com string, o schema transforma em number no submit
       amount: convertNumberToCurrencyMask(despesa.amount ?? 0),
+      accrual_date: dataCompraOriginal,
     },
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: (data: EditarValorDespesaForm) => atualizarValorDespesa(despesa.id, data.amount),
+    // A data só vai quando muda: no parcelado ela é gravada em todas as parcelas.
+    mutationFn: ({ amount, accrual_date }: EditarValorDespesaForm) =>
+      atualizarValorDespesa(despesa.id, {
+        amount,
+        ...(accrual_date !== dataCompraOriginal ? { accrual_date } : {}),
+      }),
     onSuccess: () => {
       invalidateFormularios();
-      toast.success("Valor atualizado com sucesso!");
+      toast.success("Despesa atualizada com sucesso!");
       navigate("/despesas");
     },
     onError: (error: AxiosError) => defaultFormErrorHandler(error, setError),
@@ -113,6 +122,18 @@ export function EditarDespesaCartaoForm({ despesa }: Props) {
           </div>
 
           <div className="mb-3">
+            <label htmlFor="accrual_date" className="form-label">
+              Data da compra <span className="text-danger">*</span>
+            </label>
+            <input type="date" id="accrual_date" className="form-control" {...register("accrual_date")} />
+            <div className="form-text">
+              Data de competência, usada nos relatórios. Não muda a fatura nem o vencimento.
+              {despesa.is_installment && " Vale para todas as parcelas da compra."}
+            </div>
+            <FieldError>{errors.accrual_date?.message}</FieldError>
+          </div>
+
+          <div className="mb-3">
             <label className="form-label">Categoria</label>
             <input
               type="text"
@@ -133,6 +154,14 @@ export function EditarDespesaCartaoForm({ despesa }: Props) {
             <label className="form-label">Vencimento</label>
             <input type="text" className="form-control" value={despesa.due_date ?? "-"} disabled />
           </div>
+
+          {despesa.status === "PAID" && (
+            <div className="mb-3">
+              <label className="form-label">Data de pagamento</label>
+              <input type="text" className="form-control" value={despesa.date?.slice(0, 10) ?? "-"} disabled />
+              <div className="form-text">Data em que a fatura foi paga.</div>
+            </div>
+          )}
 
           <div className="mb-3">
             <label className="form-label">Status</label>
@@ -168,7 +197,7 @@ export function EditarDespesaCartaoForm({ despesa }: Props) {
               ) : (
                 <>
                   <i className="bi bi-check-circle me-2"></i>
-                  Salvar valor
+                  Salvar
                 </>
               )}
             </button>

@@ -26,6 +26,8 @@ class AtualizarValorTransacaoRequest extends FormRequest
             // Opcionais: a tela de edição de despesa de cartão também ajusta descrição e categoria.
             'description' => ['sometimes', 'string', 'max:255'],
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
+            // Data da compra (competência). Não muda fatura nem vencimento.
+            'accrual_date' => ['sometimes', 'required', 'date'],
         ];
     }
 
@@ -38,6 +40,8 @@ class AtualizarValorTransacaoRequest extends FormRequest
             'amount.required' => 'O valor é obrigatório.',
             'amount.min' => 'O valor deve ser maior que zero.',
             'amount.max' => 'O valor não pode exceder R$ 999.999.999,99.',
+            'accrual_date.required' => 'A data da compra é obrigatória.',
+            'accrual_date.date' => 'A data da compra é inválida.',
         ];
     }
 }

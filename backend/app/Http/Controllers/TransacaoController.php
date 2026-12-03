@@ -15,6 +15,7 @@ use App\Models\Categoria;
 use App\Models\Transacao;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class TransacaoController extends Controller
 {
@@ -290,14 +291,17 @@ class TransacaoController extends Controller
             return response()->json(['message' => $this->mensagemMovimentacaoInterna($transacao, 'Edite')], 403);
         }
 
-        // Despesa de cartão: pertence a um grupo de parcelas/fatura, então só valor, descrição e
-        // categoria podem mudar por aqui (rota dedicada /transacoes/{id}/valor, usada pela tela de edição).
+        // Lançamento de cartão: pertence a uma fatura, então por aqui só mudam o valor e a data da compra.
+        // A despesa é editada pela rota /transacoes/{id}/valor; o crédito/estorno, pela tela de receitas.
         if ($transacao->card_id !== null) {
             if ($transacao->isPaga() && (float) $request->amount !== (float) $transacao->amount) {
                 return response()->json(['message' => self::MENSAGEM_VALOR_TRAVADO], 422);
             }
 
-            $transacao->update(['amount' => $request->amount]);
+            DB::transaction(fn () => $this->atualizarLancamentoCartao(
+                $transacao,
+                ['amount' => $request->amount, ...array_filter($request->only('accrual_date'))],
+            ));
 
             return response()->json(['message' => 'Transação atualizada com sucesso'], 200);
         }
@@ -345,7 +349,10 @@ class TransacaoController extends Controller
             return response()->json(['message' => self::MENSAGEM_VALOR_TRAVADO], 422);
         }
 
-        $transacao->update($request->safe()->only(['amount', 'description', 'category_id']));
+        DB::transaction(fn () => $this->atualizarLancamentoCartao(
+            $transacao,
+            $request->safe()->only(['amount', 'description', 'category_id', 'accrual_date']),
+        ));
 
         return response()->json(['message' => 'Valor atualizado com sucesso'], 200);
     }
@@ -393,6 +400,21 @@ class TransacaoController extends Controller
             'message' => 'Transações deletadas com sucesso',
             'excluidas' => $excluidas,
         ], 200);
+    }
+
+    /**
+     * A data da compra é uma só para a compra inteira: alterada em uma parcela, vale para todas,
+     * inclusive as pagas. Fatura e vencimento não mudam.
+     */
+    private function atualizarLancamentoCartao(Transacao $transacao, array $dados): void
+    {
+        $transacao->update($dados);
+
+        if (isset($dados['accrual_date']) && $transacao->installment_group !== null) {
+            Transacao::parcelasDoGrupo($transacao->installment_group)
+                ->where('user_id', $transacao->user_id)
+                ->update(['accrual_date' => $transacao->accrual_date->toDateString()]);
+        }
     }
 
     /**

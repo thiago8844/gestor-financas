@@ -2,6 +2,7 @@ import { z } from "zod";
 import { convertCurrencyMaskToNumber } from "../utils";
 
 export const EditarValorDespesaSchema = z.object({
+  accrual_date: z.string().min(1, "Data da compra é obrigatória"),
   amount: z
     .string()
     .min(1, "Valor é obrigatório")

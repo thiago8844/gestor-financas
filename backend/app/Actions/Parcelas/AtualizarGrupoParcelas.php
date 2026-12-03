@@ -12,8 +12,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Edição em grupo de uma compra parcelada: valores, vencimentos (ou fatura, no cartão), descrição e
- * categoria de todas as parcelas de uma vez. Parcelas pagas ou já conciliadas com o extrato ficam
+ * Edição em grupo de uma compra parcelada: valores, vencimentos (ou fatura, no cartão), descrição,
+ * categoria e data da compra de todas as parcelas de uma vez. Parcelas pagas ou já conciliadas com o extrato ficam
  * travadas para valor e data, porque mexer nelas descasaria saldo e auditoria.
  */
 class AtualizarGrupoParcelas
@@ -33,7 +33,7 @@ class AtualizarGrupoParcelas
     }
 
     /**
-     * @param  array{description?: string, category_id?: ?int, category_name?: ?string,
+     * @param  array{description?: string, accrual_date?: string, category_id?: ?int, category_name?: ?string,
      *               parcelas?: array<int, array{id: int, amount?: float, due_date?: ?string, invoice_month?: ?string}>}  $dados
      * @return Collection<int, Transacao>
      */
@@ -155,6 +155,10 @@ class AtualizarGrupoParcelas
                 'user_id' => $userId,
                 'name' => $dados['category_name'],
             ])->id;
+        }
+
+        if (!empty($dados['accrual_date'])) {
+            $campos['accrual_date'] = Carbon::parse($dados['accrual_date'])->toDateString();
         }
 
         return $campos;

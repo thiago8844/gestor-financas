@@ -178,6 +178,59 @@ class ParcelasGrupoTest extends TestCase
     }
 
     #[Test]
+    public function edita_a_data_da_compra_do_grupo_sem_mudar_faturas(): void
+    {
+        $grupo = $this->grupoNoCartao();
+        [$a] = $this->ids($grupo);
+        Transacao::find($a)->update(['status' => TransactionStatus::PAID, 'date' => '2026-09-20']);
+        $antes = Transacao::parcelasDoGrupo($grupo)->get(['invoice_id', 'due_date'])->toArray();
+
+        $this->putJson("/api/transacoes/grupos/{$grupo}", ['accrual_date' => '2026-08-24'])
+            ->assertOk()->assertJsonPath('data.accrual_date', '2026-08-24');
+
+        $this->assertSame(['2026-08-24'], $this->datasDeCompra($grupo));
+        $this->assertSame($antes, Transacao::parcelasDoGrupo($grupo)->get(['invoice_id', 'due_date'])->toArray());
+    }
+
+    #[Test]
+    public function data_da_compra_editada_em_uma_parcela_vale_para_o_grupo(): void
+    {
+        $grupo = $this->grupoNoCartao();
+        [, $b] = $this->ids($grupo);
+        $fatura = Transacao::find($b)->invoice_id;
+
+        $this->putJson("/api/transacoes/{$b}/valor", ['amount' => 333.33, 'accrual_date' => '2026-08-24'])->assertOk();
+
+        $this->assertSame(['2026-08-24'], $this->datasDeCompra($grupo));
+        $this->assertSame($fatura, Transacao::find($b)->invoice_id);
+
+        $this->putJson("/api/transacoes/{$b}/valor", ['amount' => 333.33, 'accrual_date' => null])->assertStatus(422);
+    }
+
+    #[Test]
+    public function edita_a_data_da_compra_de_um_credito_no_cartao(): void
+    {
+        $this->postJson('/api/transacoes/cartao', [
+            'card_id' => $this->cartao->id, 'type' => 'INCOME', 'description' => 'Estorno',
+            'amount' => 50, 'accrual_date' => '2026-09-05',
+        ])->assertCreated();
+        $credito = Transacao::sole();
+
+        $this->putJson("/api/transacoes/atualizar/{$credito->id}", [
+            'account_id' => $this->conta->id, 'type' => 'INCOME', 'amount' => 50, 'accrual_date' => '2026-09-02',
+        ])->assertOk();
+
+        $this->assertSame('2026-09-02', $credito->fresh()->accrual_date->toDateString());
+        $this->assertSame($credito->invoice_id, $credito->fresh()->invoice_id);
+    }
+
+    private function datasDeCompra(string $grupo): array
+    {
+        return Transacao::parcelasDoGrupo($grupo)->get()
+            ->map(fn (Transacao $p) => $p->accrual_date->toDateString())->unique()->values()->all();
+    }
+
+    #[Test]
     public function exclui_o_grupo_inteiro(): void
     {
         $grupo = $this->grupoNoCartao();

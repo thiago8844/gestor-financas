@@ -103,9 +103,9 @@ export async function excluirGrupoParcelas(grupo: string) {
   return response.data;
 }
 
-// Despesa de cartão: valor (e, opcionalmente, descrição/categoria) — o resto pertence ao grupo/fatura. ser editado (os demais campos pertencem ao grupo/fatura).
-export async function atualizarValorDespesa(id: number, amount: number) {
-  const response = await api.put(`/transacoes/${id}/valor`, { amount });
+// Despesa de cartão: valor e data da compra — os demais campos pertencem ao grupo/fatura.
+export async function atualizarValorDespesa(id: number, data: { amount: number; accrual_date?: string }) {
+  const response = await api.put(`/transacoes/${id}/valor`, data);
   return response.data;
 }
 
