@@ -101,6 +101,7 @@ export type GrupoParcelasDetalhe = {
 
 export type AtualizarGrupoParcelasPayload = {
   description?: string;
+  accrual_date?: string;
   category_id?: number | null;
   category_name?: string | null;
   parcelas?: { id: number; amount?: number; due_date?: string | null; invoice_month?: string | null }[];

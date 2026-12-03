@@ -56,6 +56,7 @@ export function EditarGrupoParcelas() {
   });
 
   const [descricao, setDescricao] = useState("");
+  const [dataCompra, setDataCompra] = useState("");
   const [categoriaNome, setCategoriaNome] = useState("");
   const [categoriaId, setCategoriaId] = useState<number | null>(null);
   const [totalMascara, setTotalMascara] = useState("");
@@ -66,6 +67,7 @@ export function EditarGrupoParcelas() {
   useEffect(() => {
     if (!data) return;
     setDescricao(data.description);
+    setDataCompra(data.accrual_date ?? "");
     setCategoriaNome(data.parcelas[0]?.categoria?.name ?? "");
     setCategoriaId(data.category_id);
     setTotalMascara(convertNumberToCurrencyMask(data.total));
@@ -145,6 +147,11 @@ export function EditarGrupoParcelas() {
       return;
     }
 
+    if (!dataCompra) {
+      setErro("A data da compra é obrigatória.");
+      return;
+    }
+
     if (!confere) {
       setErro("A soma das parcelas precisa ser igual ao valor total da compra.");
       return;
@@ -176,6 +183,7 @@ export function EditarGrupoParcelas() {
     setErro(null);
     salvar.mutate({
       description: descricao.trim(),
+      ...(dataCompra !== data.accrual_date ? { accrual_date: dataCompra } : {}),
       ...(categoriaId ? { category_id: categoriaId } : categoriaNome ? { category_name: categoriaNome } : {}),
       ...(parcelas.length > 0 ? { parcelas } : {}),
     });
@@ -220,6 +228,24 @@ export function EditarGrupoParcelas() {
                 setCategoriaId(id ?? null);
               }}
             />
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-6 mb-3">
+            <label htmlFor="data-compra" className="form-label">
+              {isCartao ? "Data da compra" : "Data de competência"}
+            </label>
+            <input
+              type="date"
+              id="data-compra"
+              className="form-control"
+              value={dataCompra}
+              onChange={(e) => setDataCompra(e.target.value)}
+            />
+            <div className="form-text">
+              Vale para todas as parcelas, inclusive as pagas. Não muda {isCartao ? "fatura nem vencimento" : "vencimentos"}.
+            </div>
           </div>
         </div>
 
