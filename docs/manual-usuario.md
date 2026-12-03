@@ -318,3 +318,35 @@ Se o problema persistir:
 4. Organize por **categorias**.
 5. Acompanhe tudo no **Dashboard**.
 6. Use o **Consultor IA** para orientações adicionais (se liberado).
+
+---
+
+## 14) Preencher as finanças com um agente de IA
+
+O Claude e o Codex podem preparar lançamentos para você: extrato, fatura de cartão, recibo, pedido falado e conciliação do mês. Eles criam **rascunhos**; nada vira lançamento sem a sua confirmação.
+
+### 14.1 No computador (Claude Desktop ou Codex)
+
+1. Em **Configurações > Acesso de agentes**, informe um nome e clique em **Gerar token**.
+2. Copie o token na hora: ele não é mostrado de novo. Vale por 90 dias.
+3. Configure o aplicativo no computador seguindo o guia técnico em `mcp/README.md`.
+4. Coloque os arquivos na pasta de documentos autorizada e peça, por exemplo: “importe o extrato novo no Gestor”.
+
+### 14.2 No navegador e no celular
+
+Disponível quando o acesso remoto está ligado no servidor.
+
+1. Em **Configurações > Acesso de agentes > Navegador e celular**, copie o endereço mostrado.
+2. No claude.ai ou no ChatGPT, adicione um conector com esse endereço.
+3. Entre com seu e-mail e senha do Gestor e clique em **Autorizar**. Só autorize uma conexão que você mesmo iniciou.
+4. Extrato OFX: envie pela tela **Importar Extrato** e peça no chat para o agente revisar. Recibo e fatura: anexe na conversa.
+
+### 14.3 Revisar e confirmar
+
+- Pela tela: **Importar Extrato** (extratos) ou **Lançamentos do Agente** (lotes, faturas e conciliações).
+- Pelo chat: só funciona se você marcar **Permitir efetivar** no token ou ligar **Pode efetivar** na conexão.
+- Linhas marcadas para revisão (possível duplicata, pagamento de fatura, leitura incerta) precisam da sua decisão antes de gravar.
+
+### 14.4 Cortar o acesso
+
+Em **Configurações > Acesso de agentes**, clique em **Revogar** no token ou na conexão. O efeito é imediato.
