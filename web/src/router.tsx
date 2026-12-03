@@ -63,6 +63,9 @@ import { ListagemTransferencia } from "./pages/Transferencia/ListagemTransferenc
 import { CadastrarTransferencia } from "./pages/Transferencia/CadastrarTransferencia";
 import { EditarTransferencia } from "./pages/Transferencia/EditarTransferencia";
 import { Configuracoes } from "./pages/Configuracoes/Configuracoes";
+import { LotesRoute } from "./pages/Lotes/LotesRoute";
+import { ListagemLotes } from "./pages/Lotes/ListagemLotes";
+import { RevisarLote } from "./pages/Lotes/RevisarLote";
 import { ConciliacaoRoute } from "./pages/Conciliacao/ConciliacaoRoute";
 import { PainelFechamento } from "./pages/Conciliacao/PainelFechamento";
 import { RevisarConciliacao } from "./pages/Conciliacao/RevisarConciliacao";
@@ -169,6 +172,14 @@ export const router = createBrowserRouter([
           { path: "", element: <HistoricoImportacoesOfx /> },
           { path: "nova", element: <UploadOfx /> },
           { path: ":id", element: <RevisarImportacaoOfx /> },
+        ],
+      },
+      {
+        path: "lotes",
+        element: <LotesRoute />,
+        children: [
+          { path: "", element: <ListagemLotes /> },
+          { path: ":id", element: <RevisarLote /> },
         ],
       },
       {

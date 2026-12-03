@@ -70,6 +70,10 @@ export default function Sidebar({
             <i className="bi bi-file-earmark-arrow-up"></i> Importar Extrato
           </NavLink>
 
+          <NavLink to="/lotes" onClick={handleClose} className={linkClass}>
+            <i className="bi bi-robot"></i> Lançamentos do Agente
+          </NavLink>
+
           <NavLink to="/conciliacao" onClick={handleClose} className={linkClass}>
             <i className="bi bi-shield-check"></i> Conciliação
           </NavLink>

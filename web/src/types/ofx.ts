@@ -5,6 +5,14 @@ import type { Orcamento } from "./orcamento";
 export type OfxImportStatus = "STAGED" | "CONFIRMED" | "UNDONE";
 export type OfxImportItemStatus = "PENDENTE" | "DUPLICADA" | "IGNORADA" | "IMPORTADA";
 export type OfxTipoTransacao = "INCOME" | "EXPENSE";
+export type OfxMotivoRevisao =
+  | "JA_CADASTRADA"
+  | "POSSIVEL_DUPLICATA"
+  | "LANCAMENTO_PENDENTE"
+  | "PAGAMENTO_DE_FATURA"
+  | "TRANSFERENCIA_PROVAVEL"
+  | "SEM_CATEGORIA";
+export type OfxCandidato = { id: number | null; data: string; valor_centavos: number; descricao: string };
 
 export type OfxImportItem = {
   id: number;
@@ -18,6 +26,9 @@ export type OfxImportItem = {
   editada: boolean;
   status: OfxImportItemStatus;
   selecionada: boolean;
+  revisar: boolean;
+  motivo_revisao: OfxMotivoRevisao | null;
+  candidatos: OfxCandidato[];
   account_id: number | null;
   category_id: number | null;
   budget_id: number | null;
@@ -34,6 +45,7 @@ export type OfxImport = {
   original_filename: string;
   ofx_version: string | null;
   status: OfxImportStatus;
+  versao: number;
   period_start: string | null;
   period_end: string | null;
   total_transactions: number;

@@ -8,6 +8,7 @@ import { defaultFormErrorHandler } from "../../utils/formErrorHandlers";
 import { CONFIGURACAO_DIAS_MAXIMO, type Configuracao } from "../../types/configuracao";
 import { toast } from "../../utils/toast";
 import { CardNotificacoesPush } from "../../components/Notificacoes/CardNotificacoesPush";
+import { CardAcessoAgentes } from "../../components/Agente/CardAcessoAgentes";
 
 const OPCOES_DIAS = Array.from({ length: CONFIGURACAO_DIAS_MAXIMO + 1 }, (_, i) => i);
 
@@ -166,6 +167,7 @@ export function Configuracoes() {
     <PageLayout title="Configurações" loading={isLoading}>
       {isError && <div className="alert alert-danger">Erro ao carregar as configurações.</div>}
       {data && <ConfiguracoesForm configuracao={data} />}
+      <CardAcessoAgentes />
     </PageLayout>
   );
 }

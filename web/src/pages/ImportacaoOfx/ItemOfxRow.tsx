@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { convertNumberToCurrencyMask } from "../../utils";
+import { orientacaoMotivo, rotuloMotivo } from "../../utils/revisaoOfx";
 import type { Categoria } from "../../api/categoria";
 import type { Orcamento } from "../../types/orcamento";
 import type { Conta } from "../../types";
@@ -76,6 +77,9 @@ export function ItemOfxRow({
             </span>
           )}
           {item.status === "DUPLICADA" && <span className="badge text-bg-secondary ms-2">duplicada</span>}
+          {podeEditar && item.revisar && (
+            <span className="badge text-bg-warning ms-2">revisar: {rotuloMotivo(item.motivo_revisao)}</span>
+          )}
           {item.regra_aplicada_id && (
             <span className="badge text-bg-info ms-2" title="Preenchido automaticamente por uma regra">
               regra aplicada
@@ -96,6 +100,28 @@ export function ItemOfxRow({
         <tr>
           <td colSpan={5} className="bg-light">
             <div className="row g-3 py-2">
+              {podeEditar && item.revisar && (
+                <div className="col-12">
+                  <div className="alert alert-warning mb-0 py-2">
+                    <div className="small">{orientacaoMotivo(item.motivo_revisao)}</div>
+                    {item.candidatos.map((candidato, i) => (
+                      <div key={candidato.id ?? `c${i}`} className="small fw-semibold">
+                        {candidato.data.split("-").reverse().join("/")} · {candidato.descricao} · R${" "}
+                        {convertNumberToCurrencyMask(candidato.valor_centavos / 100)}
+                      </div>
+                    ))}
+                    <div className="d-flex gap-2 mt-2">
+                      <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => onUpdate({ selecionada: true })}>
+                        Importar mesmo assim
+                      </button>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => onUpdate({ selecionada: false })}>
+                        Não importar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="col-12">
                 <label className="form-label small text-muted">Descrição original do OFX</label>
                 <input

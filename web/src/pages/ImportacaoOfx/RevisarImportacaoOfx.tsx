@@ -11,17 +11,20 @@ import {
   reabrirImportacaoOfx,
 } from "../../api/ofxImportacoes";
 import { convertNumberToCurrencyMask } from "../../utils";
+import { paraRevisar } from "../../utils/revisaoOfx";
+import { useConfirmModalStore } from "../../stores/confirmModal";
 import { ItemOfxRow } from "./ItemOfxRow";
 import { RegraOfxModal } from "./RegraOfxModal";
 import type { OfxImportItem, OfxModoReabertura } from "../../types/ofx";
 import type { Conta } from "../../types";
 import { toast } from "../../utils/toast";
 
-const FILTROS = ["todas", "pendentes", "duplicadas", "nao_selecionadas"] as const;
+const FILTROS = ["todas", "revisar", "pendentes", "duplicadas", "nao_selecionadas"] as const;
 type Filtro = (typeof FILTROS)[number];
 
 const LABEL_FILTRO: Record<Filtro, string> = {
   todas: "Todas",
+  revisar: "Revisar",
   pendentes: "Pendentes",
   duplicadas: "Duplicadas",
   nao_selecionadas: "Não selecionadas",
@@ -33,6 +36,7 @@ export function RevisarImportacaoOfx() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { contas, categorias, orcamentos } = useFormularioTransacao();
+  const { openModal } = useConfirmModalStore();
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["importacao-ofx", importacaoId],
@@ -160,6 +164,8 @@ export function RevisarImportacaoOfx() {
 
   const itensFiltrados = itensDaAba.filter((item) => {
     switch (filtro) {
+      case "revisar":
+        return item.status === "PENDENTE" && item.revisar;
       case "pendentes":
         return item.status === "PENDENTE";
       case "duplicadas":
@@ -221,6 +227,25 @@ export function RevisarImportacaoOfx() {
 
   const pendentesCount = importacao.itens.filter((i) => i.status === "PENDENTE").length;
   const duplicadasCount = importacao.itens.filter((i) => i.status === "DUPLICADA").length;
+  const revisarCount = paraRevisar(importacao.itens).length;
+
+  const importar = () => {
+    const ids = selecionadosParaImportar.map((i) => i.id);
+    const duvidas = paraRevisar(importacao.itens).length;
+
+    if (duvidas === 0) {
+      confirmar(ids);
+      return;
+    }
+
+    openModal({
+      title: "Há linhas para revisar",
+      message: `${duvidas} linha(s) ainda pedem revisão. As que não estiverem selecionadas serão ignoradas. Importar mesmo assim?`,
+      callback: () => confirmar(ids),
+      autoClose: true,
+    });
+  };
+
   const receitasCount = importacao.itens.filter((i) => i.type === "INCOME").length;
   const despesasCount = importacao.itens.filter((i) => i.type === "EXPENSE").length;
 
@@ -397,6 +422,7 @@ export function RevisarImportacaoOfx() {
             </span>
             <span className="text-muted">
               Pendentes: {pendentesCount} · Duplicadas: {duplicadasCount}
+              {revisarCount > 0 && ` · Para revisar: ${revisarCount}`}
             </span>
           </div>
 
@@ -404,7 +430,7 @@ export function RevisarImportacaoOfx() {
             type="button"
             className="btn btn-success"
             disabled={confirmando || selecionadosParaImportar.length === 0}
-            onClick={() => confirmar(selecionadosParaImportar.map((i) => i.id))}
+            onClick={importar}
           >
             {confirmando ? (
               <>
