@@ -24,7 +24,7 @@ function descricaoAviso(dias: number) {
 }
 
 function descricaoUrgencia(dias: number) {
-  if (dias === 0) return "Você não receberá alertas de despesas vencidas.";
+  if (dias === 0) return "Você não receberá alertas de despesas vencidas nem de receitas atrasadas.";
   if (dias === 1) return "Você será alertado por 1 dia após o vencimento.";
   return `Você será alertado todos os dias, por até ${dias} dias após o vencimento. Depois disso, o sistema para de avisar.`;
 }
@@ -98,7 +98,7 @@ function ConfiguracoesForm({ configuracao }: { configuracao: Configuracao }) {
         <div className="card-body">
           <label htmlFor="notify_overdue_days" className="form-label fw-semibold">
             <i className="bi bi-exclamation-triangle me-2 text-danger"></i>
-            Avisar sobre despesas vencidas e não pagas
+            Avisar sobre despesas não pagas e receitas não recebidas
           </label>
           <select
             id="notify_overdue_days"

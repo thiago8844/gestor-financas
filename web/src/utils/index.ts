@@ -50,3 +50,9 @@ export function mensagemErroApi(error: unknown, padrao: string): string {
   const resposta = (error as { response?: { data?: { message?: string } } } | null)?.response;
   return resposta?.data?.message || padrao;
 }
+
+/** Agora, no fuso do navegador, no formato do input datetime-local. */
+export function agoraParaInput(agora: Date = new Date()): string {
+  const local = new Date(agora.getTime() - agora.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}

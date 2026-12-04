@@ -22,8 +22,6 @@ import { toast } from "../../utils/toast";
 import { DescricaoParcela } from "../../components/DescricaoParcela";
 import { rotuloParcela } from "../../utils/descricaoParcela";
 
-// TODO: COLOCAR O STATUS PENDENTE EM RECEITAS DEPOIS
-
 const filtrosOriginais = {
   type: "INCOME" as const,
   page: 1,
@@ -288,7 +286,6 @@ export function ListagemReceita() {
               <div className="px-3 py-2">
                 <label className="form-label small">Filtrar pela data de:</label>
                 <CampoDataSelect
-                  incluirVencimento={false}
                   value={filtrosModificados.campo_data}
                   onChange={(campo_data) =>
                     setFiltrosModificados({ ...filtrosModificados, campo_data })
@@ -399,7 +396,6 @@ export function ListagemReceita() {
               <div className="mb-2">
                 <label className="form-label small mb-1">Data usada:</label>
                 <CampoDataSelect
-                  incluirVencimento={false}
                   value={filtros.campo_data}
                   onChange={(campo_data) => {
                     setFiltros((prev) => ({ ...prev, campo_data, page: 1 }));
@@ -573,7 +569,6 @@ export function ListagemReceita() {
                   <DatasTransacao
                     transacao={receita}
                     campoAtivo={filtros.campo_data || "date"}
-                    mostrarVencimento={false}
                   />
                   <div className="d-flex gap-2">
                     <Link
@@ -639,7 +634,6 @@ export function ListagemReceita() {
                 <DatasTransacao
                   transacao={receita}
                   campoAtivo={filtros.campo_data || "date"}
-                  mostrarVencimento={false}
                 />
               </td>
               <td>{receita.conta?.name || "-"}</td>

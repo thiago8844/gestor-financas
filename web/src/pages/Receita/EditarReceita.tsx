@@ -13,11 +13,12 @@ import { getTransacao, updateTransacao } from "../../api/transacoes";
 import { useNavigate, useParams } from "react-router-dom";
 import { BannerEdicaoParcela } from "../../components/Parcelamento/BannerEdicaoParcela";
 import { useCacheUtils } from "../../hooks/useCacheUtils";
-import { convertNumberToCurrencyMask } from "../../utils";
+import { agoraParaInput, convertNumberToCurrencyMask } from "../../utils";
 import { useEffect } from "react";
 import { useFormularioTransacao } from "../../hooks/useFormularioDespesa";
 import { ReceitaFormSchema, type ReceitaForm } from "../../schemas/receita";
 import { toast } from "../../utils/toast";
+import { CamposRecebimento } from "../../components/Receita/CamposRecebimento";
 import { CampoDataCompetencia } from "../../components/Listagens/CampoDataCompetencia";
 
 export function EditarReceita() {
@@ -50,6 +51,7 @@ export function EditarReceita() {
     control,
     setValue,
     reset,
+    watch,
     formState: { errors },
   } = useForm<ReceitaForm>({
     // @ts-expect-error TS não entende Zod transform string->number
@@ -82,6 +84,8 @@ export function EditarReceita() {
         description: receita.description || "",
         account_id: receita.account_id?.toString() || "",
         date: dataFormatada,
+        due_date: receita.due_date_raw?.slice(0, 16) ?? "",
+        status: receita.status,
         accrual_date: receita.accrual_date?.slice(0, 10) ?? "",
         category_name: receita.categoria?.name || "",
         category_id: receita.categoria?.id?.toString() || null,
@@ -145,7 +149,7 @@ export function EditarReceita() {
     );
   }
 
-  console.log(errors);
+  const recebida = watch("status") !== "PENDING";
 
   return (
     <PageLayout
@@ -216,23 +220,22 @@ export function EditarReceita() {
 
               <CampoDataCompetencia
                 registro={register("accrual_date")}
-                rotulo="Data do recebimento"
+                rotulo="Data de competência"
                 mensagemErro={errors.accrual_date?.message}
               />
 
-              {/* Data da Receita */}
-              <div className="mb-3">
-                <label htmlFor="date" className="form-label">
-                  Data da Receita <span className="text-danger">*</span>
-                </label>
-                <input
-                  type="datetime-local"
-                  id="date"
-                  className="form-control"
-                  {...register("date")}
-                />
-                <FieldError>{errors.date?.message}</FieldError>
-              </div>
+              <CamposRecebimento
+                recebida={recebida}
+                travado={!!receita?.card_id}
+                onChangeRecebida={(marcada) => {
+                  setValue("status", marcada ? "PAID" : "PENDING");
+                  setValue("date", marcada ? agoraParaInput() : "");
+                }}
+                registroData={register("date")}
+                registroVencimento={register("due_date")}
+                erroData={errors.date?.message}
+                erroVencimento={errors.due_date?.message}
+              />
             </div>
 
             <div className="col-lg-6">

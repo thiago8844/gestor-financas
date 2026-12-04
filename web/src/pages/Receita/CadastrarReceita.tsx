@@ -14,12 +14,13 @@ import { useState } from "react";
 import { CategoriaAutocomplete } from "../Contas/components/CategoriaAutocomplete";
 import { useFormularioTransacao } from "../../hooks/useFormularioDespesa";
 import { ReceitaFormSchema, type ReceitaForm } from "../../schemas/receita";
-import { convertCurrencyMaskToNumber } from "../../utils";
+import { agoraParaInput, convertCurrencyMaskToNumber } from "../../utils";
 import { ParcelamentoFormSchema } from "../../schemas/parcelamento";
 import { useParcelamento } from "../../hooks/useParcelamento";
 import { CampoDataCompetencia } from "../../components/Listagens/CampoDataCompetencia";
 import { ParcelamentoCampos } from "../../components/Parcelamento/ParcelamentoCampos";
 import { toast } from "../../utils/toast";
+import { CamposRecebimento } from "../../components/Receita/CamposRecebimento";
 
 export function CadastrarReceita() {
   const { contas, orcamentos, isLoading, isError } = useFormularioTransacao();
@@ -41,6 +42,7 @@ export function CadastrarReceita() {
     getValues,
     reset,
     unregister, // ✅ ADICIONA UNREGISTER
+    watch,
     formState: { errors },
   } = useForm<ReceitaForm>({
     // @ts-expect-error TS não entende Zod transform string->number
@@ -96,6 +98,8 @@ export function CadastrarReceita() {
               account_id: "",
               description: "",
               budget_id: "",
+              due_date: "",
+              status: "PAID",
             });
           }, 100);
         }
@@ -205,9 +209,8 @@ export function CadastrarReceita() {
     );
   }
 
-  console.log(errors);
+  const recebida = watch("status") !== "PENDING";
 
-  console.log(status);
   return (
     <PageLayout
       loading={isLoading}
@@ -279,7 +282,7 @@ export function CadastrarReceita() {
 
               <CampoDataCompetencia
                 registro={register("accrual_date")}
-                rotulo="Data do recebimento"
+                rotulo="Data de competência"
                 mensagemErro={errors.accrual_date?.message}
               />
 
@@ -300,19 +303,17 @@ export function CadastrarReceita() {
                     <FieldError>{errors.amount?.message}</FieldError>
                   </div>
 
-                  {/* Data da transação */}
-                  <div className="mb-3">
-                    <label htmlFor="date" className="form-label">
-                      Data da Transação <span className="text-danger">*</span>
-                    </label>
-                    <input
-                      type="datetime-local"
-                      id="date"
-                      className="form-control"
-                      {...register("date")}
-                    />
-                    <FieldError>{errors.date?.message}</FieldError>
-                  </div>
+                  <CamposRecebimento
+                    recebida={recebida}
+                    onChangeRecebida={(marcada) => {
+                      setValue("status", marcada ? "PAID" : "PENDING");
+                      setValue("date", marcada ? agoraParaInput() : "");
+                    }}
+                    registroData={register("date")}
+                    registroVencimento={register("due_date")}
+                    erroData={errors.date?.message}
+                    erroVencimento={errors.due_date?.message}
+                  />
                 </>
               )}
             </div>
