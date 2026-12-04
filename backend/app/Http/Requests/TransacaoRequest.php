@@ -29,7 +29,12 @@ class TransacaoRequest extends FormRequest
             'amount' => 'required|numeric|min:0.01|max:999999999.99',
             'type' => 'required|in:INCOME,EXPENSE',
             'date' => 'required_if:status,PAID|date|nullable',
-            'due_date' => 'nullable',
+            // Sem data prevista, uma receita pendente nunca seria cobrada pelas notificações.
+            'due_date' => [
+                'nullable',
+                'date',
+                Rule::requiredIf(fn () => $this->input('type') === 'INCOME' && $this->input('status') === 'PENDING'),
+            ],
             // Competência: dia em que a compra/ganho aconteceu. Vazio = usa a data da transação.
             'accrual_date' => 'nullable|date',
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('user_id', Auth::id())],
@@ -76,6 +81,7 @@ class TransacaoRequest extends FormRequest
             'installment_total.min' => 'O total de parcelas deve ser maior que zero.',
             'installment_total.gte' => 'O total de parcelas deve ser maior ou igual ao número da parcela.',
             'installment_group.uuid' => 'O grupo de parcelas deve ser um UUID válido.',
+            'due_date.required' => 'Informe a data prevista para o recebimento.',
             'due_date.date' => 'A data de vencimento deve ser uma data válida.',
             'paid_date.date' => 'A data de pagamento deve ser uma data válida.',
             'paid_date.required_if' => 'A data de pagamento é obrigatória quando o status é PAID.',
