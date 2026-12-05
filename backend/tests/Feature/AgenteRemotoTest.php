@@ -202,7 +202,7 @@ class AgenteRemotoTest extends TestCase
         $categoria = Categoria::create(['user_id' => $this->usuario->id, 'name' => 'MERCADO']);
 
         $ferramentas = $this->mcp($token, 'tools/list')->assertOk()->json('result.tools');
-        $this->assertCount(12, $ferramentas);
+        $this->assertCount(15, $ferramentas);
         $this->assertNotContains('gestor_ler_documento', array_column($ferramentas, 'name'));
 
         $contexto = $this->chamar($token, 'gestor_contexto');
@@ -243,6 +243,36 @@ class AgenteRemotoTest extends TestCase
             'token_name' => 'remoto: Claude', 'http_status' => 200,
         ]);
         $this->assertSame(1, OperacaoAgente::where('operation', 'agente.lotes.efetivar')->where('http_status', 403)->count());
+    }
+
+    #[Test]
+    public function registra_emprestimo_e_le_contratos_pelo_acesso_remoto(): void
+    {
+        $token = $this->conectar()['access_token'];
+        $contrato = [
+            'valor_centavos' => 100000, 'data' => '2026-10-20', 'tipo_juros' => 'SEM_JUROS', 'modalidade' => 'SAC',
+            'parcelas' => 4, 'primeiro_vencimento' => '2026-11-20',
+        ];
+
+        $simulado = $this->chamar($token, 'gestor_simular_emprestimo', $contrato);
+        $this->assertFalse($simulado['erro'], json_encode($simulado));
+        $this->assertCount(4, $simulado['dados']['parcelas']);
+
+        $lote = $this->chamar($token, 'gestor_abrir_lote', ['ref_cliente' => 'c1', 'tipo' => 'CONTRATOS'])['dados']['data'];
+        $salvo = $this->chamar($token, 'gestor_salvar_itens', [
+            'alvo' => "lote:{$lote['id']}", 'versao' => $lote['versao'], 'itens' => [[
+                ...$contrato, 'ref' => 'e', 'acao' => 'CRIAR_EMPRESTIMO', 'direcao' => 'TOMADO', 'contraparte' => 'Ana',
+                'movimentar_conta' => false,
+            ]],
+        ]);
+        $this->assertFalse($salvo['erro'], json_encode($salvo));
+        $previa = $this->chamar($token, 'gestor_previa_efetivacao', ['alvo' => "lote:{$lote['id']}"]);
+        $this->assertSame(100000, $previa['dados']['operacoes'][0]['cronograma']['a_pagar_centavos']);
+
+        $this->assertSame([], $this->chamar($token, 'gestor_ver_emprestimos')['dados']['data']);
+        $this->assertSame([], $this->chamar($token, 'gestor_ver_recorrencias', ['ativa' => true])['dados']['data']);
+        $this->assertSame('DADOS_INVALIDOS', $this->chamar($token, 'gestor_ver_emprestimos', ['emprestimo_id' => '1/../2'])['dados']['codigo']);
+        $this->assertSame('NAO_ENCONTRADO', $this->chamar($token, 'gestor_ver_recorrencias', ['recorrencia_id' => 99])['dados']['codigo']);
     }
 
     #[Test]

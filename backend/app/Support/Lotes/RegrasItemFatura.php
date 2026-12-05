@@ -41,7 +41,7 @@ class RegrasItemFatura
             'origem' => ['nullable', 'array:pagina,linha'],
             'origem.pagina' => ['nullable', 'integer', 'min:1'],
             'origem.linha' => ['nullable', 'integer', 'min:1'],
-            ...array_fill_keys([...self::SO_AVULSO, ...RegrasItemLote::SO_CONCILIACAO], ['prohibited']),
+            ...array_fill_keys([...self::SO_AVULSO, ...RegrasItemLote::SO_CONCILIACAO, ...RegrasItemLote::SO_CONTRATOS], ['prohibited']),
         ], ['prohibited' => 'O campo :attribute não se aplica a este item.']);
 
         $validador->after(function ($validador) use ($lote, $entrada, $preencher) {

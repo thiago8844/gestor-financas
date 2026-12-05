@@ -21,6 +21,9 @@ final class OperacoesRemotas
         return match ($ferramenta) {
             'gestor_contexto' => $this->pedir('GET', '/contexto'),
             'gestor_buscar_lancamentos' => $this->buscar($args),
+            'gestor_ver_recorrencias' => $this->recorrencias($args),
+            'gestor_ver_emprestimos' => $this->emprestimos($args),
+            'gestor_simular_emprestimo' => $this->pedir('POST', '/emprestimos/simular', json: $args),
             'gestor_analisar_ofx' => $this->pedir('POST', $this->caminho($args, 'ofx') . '/analisar'),
             'gestor_iniciar_conciliacao' => $this->pedir('POST', '/conciliacoes', json: ['conciliacao_id' => $args['conciliacao_id'] ?? null]),
             'gestor_abrir_lote' => $this->abrirLote($args),
@@ -41,6 +44,30 @@ final class OperacoesRemotas
         $consulta['page'] = $args['pagina'] ?? null;
 
         return $this->pedir('GET', '/lancamentos', $consulta);
+    }
+
+    private function recorrencias(array $args): array
+    {
+        return isset($args['recorrencia_id'])
+            ? $this->pedir('GET', '/recorrencias/' . $this->numero($args, 'recorrencia_id'), ['busca' => $args['busca'] ?? null])
+            : $this->pedir('GET', '/recorrencias', [
+                'ativa' => isset($args['ativa']) ? (int) (bool) $args['ativa'] : null, 'natureza' => $args['natureza'] ?? null,
+            ]);
+    }
+
+    private function emprestimos(array $args): array
+    {
+        return isset($args['emprestimo_id'])
+            ? $this->pedir('GET', '/emprestimos/' . $this->numero($args, 'emprestimo_id'))
+            : $this->pedir('GET', '/emprestimos', ['direcao' => $args['direcao'] ?? null, 'situacao' => $args['situacao'] ?? null]);
+    }
+
+    /** O número entra no caminho da chamada: só inteiro positivo. */
+    private function numero(array $args, string $chave): int
+    {
+        $valor = filter_var($args[$chave], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return $valor ?: throw new ErroRemoto('DADOS_INVALIDOS', "{$chave} inválido.");
     }
 
     private function abrirLote(array $args): array

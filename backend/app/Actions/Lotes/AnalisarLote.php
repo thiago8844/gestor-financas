@@ -43,6 +43,10 @@ class AnalisarLote
             return [];
         }
 
+        if ($lote->ehContratos()) {
+            return AnalisarContratos::executar($lote, $itens);
+        }
+
         // Duas linhas iguais do extrato são duas propostas: a repetição é vista pela linha usada.
         if ($lote->ehConciliacao()) {
             return AnalisarPropostas::executar($lote, $itens);

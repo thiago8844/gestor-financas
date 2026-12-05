@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Lotes\DescartarLote;
 use App\Actions\Lotes\DesfazerLote;
 use App\Actions\Lotes\EfeitoConciliacao;
+use App\Actions\Lotes\EfeitoContratos;
 use App\Actions\Lotes\EfeitoFatura;
 use App\Actions\Lotes\EfetivarLote;
 use App\Actions\Lotes\MontarPreviaLote;
@@ -40,6 +41,7 @@ class LoteAgenteController extends Controller
                 $lote->status !== LoteAgente::RASCUNHO => null,
                 $lote->ehFatura() => $lote->cartao ? EfeitoFatura::executar($lote) : null,
                 $lote->ehConciliacao() => $lote->conciliacao && !$lote->conciliacao->isFinalizada() ? EfeitoConciliacao::executar($lote) : null,
+                $lote->ehContratos() => EfeitoContratos::executar($lote),
                 default => MontarPreviaLote::efeito($itens->where('selecionada', true)),
             },
         ]);

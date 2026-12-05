@@ -234,6 +234,14 @@ Route::prefix('agente/v1')
         Route::middleware('ability:' . \App\Support\Agente\Habilidades::LER)->group(function () use ($ofx, $lotes) {
             Route::get('/contexto', \App\Http\Controllers\Agente\ContextoController::class)->name('contexto');
             Route::get('/lancamentos', [\App\Http\Controllers\Agente\LancamentoController::class, 'index'])->name('lancamentos');
+            $recorrencias = \App\Http\Controllers\Agente\RecorrenciaController::class;
+            $emprestimos = \App\Http\Controllers\Agente\EmprestimoController::class;
+            Route::get('/recorrencias', [$recorrencias, 'index'])->name('recorrencias.listar');
+            Route::get('/recorrencias/{id}', [$recorrencias, 'show'])->whereNumber('id')->name('recorrencias.ver');
+            Route::get('/emprestimos', [$emprestimos, 'index'])->name('emprestimos.listar');
+            Route::get('/emprestimos/{id}', [$emprestimos, 'show'])->whereNumber('id')->name('emprestimos.ver');
+            // Calcular não grava: basta poder ler.
+            Route::post('/emprestimos/simular', [$emprestimos, 'simular'])->name('emprestimos.simular');
             Route::get('/ofx', [$ofx, 'index'])->name('ofx.listar');
             Route::get('/ofx/{id}', [$ofx, 'show'])->whereNumber('id')->name('ofx.ver');
             Route::get('/lotes', [$lotes, 'index'])->name('lotes.listar');

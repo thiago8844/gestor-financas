@@ -73,6 +73,11 @@ class SalvarItensLote
                                 array_push($mantidos, 'linha_id', 'chave', 'category_id');
                             }
 
+                            // Cada ação de contrato tem campos próprios: só o alvo sobrevive à troca.
+                            if ($lote->ehContratos()) {
+                                $mantidos = ['data', 'origem', 'leitura_incerta', 'recorrencia_id', 'emprestimo_id'];
+                            }
+
                             $base = array_intersect_key($base, array_flip($mantidos));
 
                             // Cada ação de conciliação aceita um conjunto: o que não serve à nova sai.
@@ -99,8 +104,14 @@ class SalvarItensLote
                         }
                     }
 
+                    if ($lote->ehContratos()) {
+                        // Trocou a parcela ou o empréstimo: o restante copiado da anterior não vale.
+                        if (($item->acao === ItemLoteAgente::BAIXAR_PARCELA)
+                            && (self::mudou($base, $campos, 'parcela') || self::mudou($base, $campos, 'emprestimo_id'))) {
+                            unset($base['valor_centavos']);
+                        }
                     // Mudou o valor ou o número de parcelas: a divisão anterior não vale mais.
-                    if (self::mudou($base, $campos, 'parcelas')) {
+                    } elseif (self::mudou($base, $campos, 'parcelas')) {
                         unset($base['pago'], $base['parcelas_pagas'], $base['modo_centavos'], $base['valores_parcelas_centavos']);
                     } elseif (self::mudou($base, $campos, 'valor_centavos')) {
                         unset($base['valores_parcelas_centavos']);

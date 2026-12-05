@@ -37,7 +37,7 @@ class LoteController extends Controller
             'ref_cliente' => ['required', 'string', 'max:100'],
             'titulo' => ['nullable', 'string', 'max:255'],
             'documento_id' => ['nullable', 'integer', Rule::exists('agent_documents', 'id')->where('user_id', $userId)],
-            'tipo' => ['nullable', 'in:' . LoteAgente::AVULSO . ',' . LoteAgente::FATURA],
+            'tipo' => ['nullable', 'in:' . implode(',', [LoteAgente::AVULSO, LoteAgente::FATURA, LoteAgente::CONTRATOS])],
             'cartao_id' => ['required_if:tipo,FATURA', 'prohibited_unless:tipo,FATURA', 'integer', Rule::exists('cards', 'id')->where('user_id', $userId)],
             'mes_referencia' => ['required_if:tipo,FATURA', 'prohibited_unless:tipo,FATURA', 'date_format:Y-m'],
             'total_informado_centavos' => ['required_if:tipo,FATURA', 'prohibited_unless:tipo,FATURA', 'integer', 'between:-99999999999,99999999999'],

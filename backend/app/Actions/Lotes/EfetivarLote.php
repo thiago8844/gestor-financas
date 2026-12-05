@@ -85,6 +85,10 @@ class EfetivarLote
                 throw new ErroAgente('CODIGO_INVALIDO', 'Código de confirmação inválido ou vencido. Gere uma nova prévia.', 409);
             }
 
+            if ($lote->ehContratos()) {
+                return self::concluir($lote, $itens, $selecionados, $hash, EfetivarContratos::executar($lote, $selecionados));
+            }
+
             if ($lote->ehConciliacao()) {
                 return self::concluir($lote, $itens, $selecionados, $hash, EfetivarPropostas::executar($lote, $selecionados));
             }

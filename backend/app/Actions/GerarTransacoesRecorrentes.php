@@ -28,6 +28,15 @@ class GerarTransacoesRecorrentes
     }
 
     /**
+     * Gera já as ocorrências de uma recorrência só, até a data informada (hoje, se nenhuma), sem
+     * esperar a rotina diária. Quem pede na hora não precisa do aviso de que algo foi lançado sozinho.
+     */
+    public function gerarDaRecorrencia(RecorrenciaTransacao $recorrencia, ?Carbon $ate = null, bool $avisar = true): int
+    {
+        return $this->processarRecorrencia($recorrencia->id, ($ate ?? Carbon::today())->startOfDay(), $avisar);
+    }
+
+    /**
      * Ocorrência de recorrência no cartão: vira uma compra na data da ocorrência, caindo na fatura
      * certa conforme fechamento/vencimento do cartão (a mesma regra de qualquer compra no cartão).
      */
@@ -42,13 +51,13 @@ class GerarTransacoesRecorrentes
         ]);
     }
 
-    private function processarRecorrencia(int $recorrenciaId, Carbon $hoje): int
+    private function processarRecorrencia(int $recorrenciaId, Carbon $hoje, bool $avisar = true): int
     {
         $gerados = 0;
         $primeiraData = null;
         $ultimaData = null;
 
-        DB::transaction(function () use ($recorrenciaId, $hoje, &$gerados, &$primeiraData, &$ultimaData) {
+        DB::transaction(function () use ($recorrenciaId, $hoje, $avisar, &$gerados, &$primeiraData, &$ultimaData) {
             $recorrencia = RecorrenciaTransacao::whereKey($recorrenciaId)->lockForUpdate()->first();
 
             if (!$recorrencia || !$recorrencia->active) {
@@ -93,7 +102,7 @@ class GerarTransacoesRecorrentes
             $recorrencia->last_generated_at = now();
             $recorrencia->save();
 
-            if ($gerados > 0) {
+            if ($gerados > 0 && $avisar) {
                 $this->notificar($recorrencia, $gerados, $primeiraData, $ultimaData);
             }
         });

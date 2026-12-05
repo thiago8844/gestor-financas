@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\Fatura;
 use App\Models\ItemLoteAgente;
 use App\Models\LoteAgente;
+use App\Support\Lotes\DescreverContrato;
 
 /** O formato de lote e itens, o mesmo para a tela e para o agente. */
 class LoteAgenteResource
@@ -55,6 +56,7 @@ class LoteAgenteResource
             'cartao' => $item->cartao?->name,
             ...(isset($item->dados['fatura_id']) ? ['fatura' => self::fatura($item->dados['fatura_id'])] : []),
             'categoria' => $item->categoria?->name,
+            ...(in_array($item->acao, ItemLoteAgente::ACOES_CONTRATOS, true) ? ['detalhes' => DescreverContrato::linhas($item)] : []),
             'selecionada' => $item->selecionada,
             'revisar' => $item->revisar,
             'motivo' => $item->motivo_revisao,

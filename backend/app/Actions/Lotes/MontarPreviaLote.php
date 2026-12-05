@@ -39,6 +39,7 @@ class MontarPreviaLote
         $efeito = match (true) {
             $lote->ehFatura() => EfeitoFatura::executar($lote),
             $lote->ehConciliacao() => EfeitoConciliacao::executar($lote),
+            $lote->ehContratos() => EfeitoContratos::executar($lote),
             default => self::efeito($selecionados),
         };
         $avisos = $efeito['avisos'] ?? [];
@@ -56,6 +57,14 @@ class MontarPreviaLote
 
             if ($lote->finalizar && !$efeito['pode_finalizar']) {
                 $bloqueios[] = "Não dá para finalizar: {$efeito['impedimento_finalizar']}";
+            }
+        }
+
+        if ($lote->ehContratos()) {
+            foreach ($efeito['operacoes'] as $operacao) {
+                if (!$operacao['ok']) {
+                    $bloqueios[] = "Item {$operacao['ref']}: {$operacao['texto']}";
+                }
             }
         }
 

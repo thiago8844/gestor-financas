@@ -55,7 +55,7 @@ class RegrasItemConciliacao
                 $eh(ItemLoteAgente::ADIAR) => ['nullable', 'string', 'max:500'],
                 default => ['prohibited'],
             },
-            ...array_fill_keys(self::NAO_SE_APLICAM, ['prohibited']),
+            ...array_fill_keys([...self::NAO_SE_APLICAM, ...RegrasItemLote::SO_CONTRATOS], ['prohibited']),
         ], [
             'prohibited' => 'O campo :attribute não se aplica a este item.',
             'nota.required' => 'Informe em nota o motivo dado pelo usuário.',

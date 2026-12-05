@@ -19,6 +19,8 @@ class LoteAgente extends Model
     public const AVULSO = 'AVULSO';
     public const FATURA = 'FATURA';
     public const CONCILIACAO = 'CONCILIACAO';
+    /** Recorrências e empréstimos. */
+    public const CONTRATOS = 'CONTRATOS';
 
     public const MAXIMO_ITENS = 500;
 
@@ -68,6 +70,11 @@ class LoteAgente extends Model
     public function ehConciliacao(): bool
     {
         return $this->tipo === self::CONCILIACAO;
+    }
+
+    public function ehContratos(): bool
+    {
+        return $this->tipo === self::CONTRATOS;
     }
 
     public function conciliacao(): BelongsTo

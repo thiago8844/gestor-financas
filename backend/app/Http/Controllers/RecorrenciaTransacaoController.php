@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Recorrencias\AlternarRecorrencia;
 use App\Actions\AtualizarRecorrenciaTransacao;
 use App\Actions\CriarRecorrenciaTransacao;
 use App\Actions\Recorrencias\VincularLancamentosRecorrencia;
@@ -91,16 +92,7 @@ class RecorrenciaTransacaoController extends Controller
             return response()->json(['message' => 'Acesso negado'], 403);
         }
 
-        $recorrencia->active = !$recorrencia->active;
-
-        // Ao reativar, recalcula a próxima geração a partir de hoje pra não gerar tudo que ficou pra trás.
-        if ($recorrencia->active) {
-            $hoje = now()->startOfDay();
-            $inicio = $recorrencia->start_date->greaterThan($hoje) ? $recorrencia->start_date : $hoje;
-            $recorrencia->next_run_date = $recorrencia->proximaOcorrenciaAPartirDe($inicio->copy()->subDay())->toDateString();
-        }
-
-        $recorrencia->save();
+        AlternarRecorrencia::executar($recorrencia, !$recorrencia->active);
 
         return RecorrenciaTransacaoResource::make($recorrencia);
     }

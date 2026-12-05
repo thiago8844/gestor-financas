@@ -32,6 +32,10 @@ class DesfazerLote
                 ]);
             }
 
+            if ($lote->ehContratos()) {
+                return self::concluir($lote, DesfazerContratos::executar($lote));
+            }
+
             $apagar = collect();
             $esvaziar = collect();
             $impedidos = [];
@@ -75,21 +79,21 @@ class DesfazerLote
 
             Transacao::whereKey($esvaziar->pluck('id'))->update(['amount' => null]);
 
-            $resultado = [
-                ...$lote->resultado,
-                'status' => LoteAgente::DESFEITO,
-                'removidos' => $apagar->count(),
-                'desfeito_em' => now()->toIso8601String(),
-            ];
-
-            $lote->update([
-                'status' => LoteAgente::DESFEITO,
-                'versao' => $lote->versao + 1,
-                'resultado' => $resultado,
-                'desfeito_at' => now(),
-            ]);
-
-            return $resultado;
+            return self::concluir($lote, ['removidos' => $apagar->count()]);
         });
+    }
+
+    private static function concluir(LoteAgente $lote, array $feito): array
+    {
+        $resultado = [...$lote->resultado, 'status' => LoteAgente::DESFEITO, ...$feito, 'desfeito_em' => now()->toIso8601String()];
+
+        $lote->update([
+            'status' => LoteAgente::DESFEITO,
+            'versao' => $lote->versao + 1,
+            'resultado' => $resultado,
+            'desfeito_at' => now(),
+        ]);
+
+        return $resultado;
     }
 }

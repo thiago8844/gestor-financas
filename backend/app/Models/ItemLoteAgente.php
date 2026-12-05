@@ -48,6 +48,35 @@ class ItemLoteAgente extends Model
     public const ACOES_SO_NO_APP = [self::MANTER_SO_APP, self::VOLTAR_PENDENTE];
     public const ACOES_CONCILIACAO = [...self::ACOES_DE_LINHA, ...self::ACOES_SO_NO_APP];
 
+    // Recorrências e empréstimos (lote de contratos). A coluna `acao` tem 20 caracteres.
+    public const CRIAR_RECORRENCIA = 'CRIAR_RECORRENCIA';
+    public const EDITAR_RECORRENCIA = 'EDITAR_RECORRENCIA';
+    public const PAUSAR_RECORRENCIA = 'PAUSAR_RECORRENCIA';
+    public const REATIVAR_RECORRENCIA = 'REATIVAR_RECORRENCIA';
+    public const VINCULAR_RECORRENCIA = 'VINCULAR_RECORRENCIA';
+    public const LANCAR_RECORRENCIA = 'LANCAR_RECORRENCIA';
+    public const CRIAR_EMPRESTIMO = 'CRIAR_EMPRESTIMO';
+    public const EDITAR_EMPRESTIMO = 'EDITAR_EMPRESTIMO';
+    public const REFAZER_EMPRESTIMO = 'REFAZER_EMPRESTIMO';
+    public const BAIXAR_PARCELA = 'BAIXAR_PARCELA';
+    public const REVERTER_BAIXA = 'REVERTER_BAIXA';
+    public const PARCELA_NAO_PAGA = 'PARCELA_NAO_PAGA';
+    public const AMORTIZAR = 'AMORTIZAR';
+    public const AUMENTAR = 'AUMENTAR';
+    public const ENCERRAR_EMPRESTIMO = 'ENCERRAR_EMPRESTIMO';
+    public const CANCELAR_EMPRESTIMO = 'CANCELAR_EMPRESTIMO';
+
+    public const ACOES_RECORRENCIA = [
+        self::CRIAR_RECORRENCIA, self::EDITAR_RECORRENCIA, self::PAUSAR_RECORRENCIA, self::REATIVAR_RECORRENCIA,
+        self::VINCULAR_RECORRENCIA, self::LANCAR_RECORRENCIA,
+    ];
+    public const ACOES_EMPRESTIMO = [
+        self::CRIAR_EMPRESTIMO, self::EDITAR_EMPRESTIMO, self::REFAZER_EMPRESTIMO, self::BAIXAR_PARCELA,
+        self::REVERTER_BAIXA, self::PARCELA_NAO_PAGA, self::AMORTIZAR, self::AUMENTAR, self::ENCERRAR_EMPRESTIMO,
+        self::CANCELAR_EMPRESTIMO,
+    ];
+    public const ACOES_CONTRATOS = [...self::ACOES_RECORRENCIA, ...self::ACOES_EMPRESTIMO];
+
     protected $table = 'agent_batch_items';
     protected $guarded = ['id'];
 
@@ -119,7 +148,9 @@ class ItemLoteAgente extends Model
         return [
             'acao' => $this->acao,
             'descricao' => $this->descricao,
-            'valor_centavos' => $this->valor_centavos,
+            // Num contrato, zero é "sem valor": recorrência variável ou ação que não tem valor.
+            'valor_centavos' => $this->valor_centavos === 0 && in_array($this->acao, self::ACOES_CONTRATOS, true)
+                ? null : $this->valor_centavos,
             'data' => $this->data->toDateString(),
             'conta_id' => $this->account_id,
             'cartao_id' => $this->card_id,

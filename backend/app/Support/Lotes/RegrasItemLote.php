@@ -22,6 +22,16 @@ class RegrasItemLote
         'valores_parcelas_centavos', 'modo_centavos', 'credito', 'leitura_incerta',
         'parcela_atual', 'parcelas_total', 'lancamento_id',
         'linha_id', 'chave', 'ajustar_valor', 'ajustar_data', 'fatura_id', 'nota',
+        ...self::SO_CONTRATOS,
+    ];
+
+    /** Campos que só existem em recorrências e empréstimos. */
+    public const SO_CONTRATOS = [
+        'recorrencia_id', 'emprestimo_id', 'natureza', 'sem_valor', 'frequencia', 'intervalo', 'dias_semana',
+        'dia_mes', 'mes', 'data_inicio', 'data_fim', 'sem_data_fim', 'retroativo', 'lancamento_ids',
+        'nova_descricao', 'direcao', 'contraparte', 'tipo_juros', 'taxa', 'periodo_taxa', 'modalidade',
+        'primeiro_vencimento', 'dia_vencimento', 'ajuste_vencimento', 'carencia', 'parcelas_livres',
+        'movimentar_conta', 'observacoes', 'parcela', 'modo',
     ];
 
     /** Campos que só existem em propostas de conciliação. */
@@ -46,6 +56,10 @@ class RegrasItemLote
 
         if ($lote->ehConciliacao()) {
             return RegrasItemConciliacao::colunas($lote, $ref, $entrada);
+        }
+
+        if ($lote->ehContratos()) {
+            return RegrasItemContratos::colunas($lote, $ref, $entrada);
         }
 
         $userId = $lote->user_id;
@@ -85,7 +99,7 @@ class RegrasItemLote
             'parcela_atual' => ['prohibited'],
             'parcelas_total' => ['prohibited'],
             'lancamento_id' => ['prohibited'],
-            ...array_fill_keys(self::SO_CONCILIACAO, ['prohibited']),
+            ...array_fill_keys([...self::SO_CONCILIACAO, ...self::SO_CONTRATOS], ['prohibited']),
             'origem' => ['nullable', 'array:pagina,linha'],
             'origem.pagina' => ['nullable', 'integer', 'min:1'],
             'origem.linha' => ['nullable', 'integer', 'min:1'],
