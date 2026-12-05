@@ -173,6 +173,22 @@ describe("lotes", () => {
     expect([noExtrato.isError, vazio.isError]).toEqual([true, true]);
   });
 
+  it("lê recorrências e empréstimos e simula sem passar por rascunho", async () => {
+    const { chamadas, mapa } = ferramentas();
+
+    await mapa.get("gestor_ver_recorrencias")!.chamar({ ativa: false });
+    await mapa.get("gestor_ver_recorrencias")!.chamar({ recorrencia_id: 3, busca: "net" });
+    await mapa.get("gestor_ver_emprestimos")!.chamar({ emprestimo_id: 4 });
+    await mapa.get("gestor_simular_emprestimo")!.chamar({ valor_centavos: 100 });
+
+    expect(chamadas).toEqual([
+      ["GET", "/recorrencias", { consulta: { ativa: 0, natureza: undefined } }],
+      ["GET", "/recorrencias/3", { consulta: { busca: "net" } }],
+      ["GET", "/emprestimos/4", undefined],
+      ["POST", "/emprestimos/simular", { json: { valor_centavos: 100 } }],
+    ]);
+  });
+
   it("abre a conciliação com o extrato ou a retoma, nunca os dois", async () => {
     const { chamadas, mapa } = ferramentas();
     const iniciar = mapa.get("gestor_iniciar_conciliacao")!;

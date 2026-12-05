@@ -30,7 +30,7 @@ describe("ferramentas do acesso remoto", () => {
     const { ferramentas } = await exportar();
     const nomes = ferramentas.map((f) => f.name);
 
-    expect(nomes).toHaveLength(12);
+    expect(nomes).toHaveLength(15);
     expect(nomes).toContain("gestor_analisar_ofx");
     expect(nomes).not.toContain("gestor_ler_documento");
     expect(nomes).not.toContain("gestor_listar_documentos");

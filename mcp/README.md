@@ -88,6 +88,26 @@ transferir, pagar fatura, adiar, ignorar, manter só no app) e a prévia mostra 
 pendências e o saldo, sem gravar. O mês só é finalizado se você pedir, sem pendências e com o saldo
 batendo; diferença de saldo você justifica na tela da **Conciliação**.
 
+**Recorrências e empréstimos** (lote `CONTRATOS`):
+
+| Pedido | Ações |
+|---|---|
+| "o aluguel é 1.500 todo dia 5 na conta tal", "minha assinatura no cartão" | criar recorrência (diária, semanal, mensal ou anual; com ou sem valor fixo) |
+| "lance as recorrências vencidas", "lance já o aluguel do mês que vem", "a luz deste mês veio 187" | lançar ocorrências: as vencidas ou adiantadas, com valor e situação quando for uma só |
+| "o aluguel subiu", "pause a academia", "volte a academia" | editar, pausar, reativar |
+| "ligue esses salários antigos à recorrência" | vincular lançamentos que já existem |
+| "peguei 10 mil em 12 vezes a 2% ao mês", "emprestei 500 para fulano" | registrar empréstimo (Price, SAC, juros periódicos, pagamento único ou parcelas livres), inclusive contrato antigo com parcelas já pagas |
+| "paguei a parcela 3", "paguei só metade", "estorne esse pagamento", "não paguei" | baixar, reverter, registrar como não paga |
+| "amortizei 2 mil", "peguei mais mil", "vai terminar em junho", "foi perdoado" | amortizar, aumentar, encerrar prazo aberto, cancelar |
+| "corrija a taxa" | refazer as condições (só sem pagamentos) ou editar os dados |
+| "quanto fica em 24 vezes?", "e se eu amortizar 3 mil?" | simular, sem gravar |
+
+A prévia aplica tudo de verdade e desfaz em seguida: o que ela mostra (cronograma, próximas datas,
+saldos, lançamentos) é o que vai acontecer. Recorrência que começa no passado exige a sua decisão:
+lançar as ocorrências atrasadas ou começar de hoje. Desfazer devolve recorrências e empréstimos ao que
+eram, e é recusado se algo mudou depois (desfaça primeiro o lote mais novo). Excluir recorrência ou
+empréstimo é só pela tela.
+
 Em todos os casos o agente cria um rascunho, aponta o que precisa de revisão e devolve o link. Ele só
 grava quando você pedir e o token permitir; também dá para revisar e confirmar pela tela
 (**Importar Extrato** ou **Lançamentos do Agente**, onde também ficam os lotes de fatura e de conciliação).
@@ -148,7 +168,9 @@ for nova.
 
 ## O que ainda não faz
 
-Lançar recorrências ou empréstimos.
+Excluir recorrência ou empréstimo, e desvincular lançamento de recorrência: é na tela. Na tela de
+revisão, um item de recorrência ou empréstimo pode ser marcado ou desmarcado, mas não editado: peça a
+correção no chat.
 
 Limites da conferência de fatura:
 
