@@ -1,5 +1,10 @@
 {
+  "buildCommand": "VITE_VPS_API_URL=/api npm run build",
   "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://79.176.23.180/api/:path*"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
