@@ -1,4 +1,4 @@
-import type { EfeitoConciliacao, EfeitoFatura, Lote, LoteAcao, LoteItem } from "../types/lote";
+import type { EfeitoConciliacao, EfeitoContratos, EfeitoFatura, Lote, LoteAcao, LoteItem } from "../types/lote";
 
 export const ROTULO_ACAO: Record<LoteAcao, string> = {
   DESPESA: "Despesa",
@@ -23,6 +23,22 @@ export const ROTULO_ACAO: Record<LoteAcao, string> = {
   IGNORAR_LINHA: "Ignorar linha",
   MANTER_SO_APP: "Manter só no app",
   VOLTAR_PENDENTE: "Voltar para pendente",
+  CRIAR_RECORRENCIA: "Nova recorrência",
+  EDITAR_RECORRENCIA: "Editar recorrência",
+  PAUSAR_RECORRENCIA: "Pausar recorrência",
+  REATIVAR_RECORRENCIA: "Reativar recorrência",
+  VINCULAR_RECORRENCIA: "Vincular à recorrência",
+  LANCAR_RECORRENCIA: "Lançar recorrência",
+  CRIAR_EMPRESTIMO: "Novo empréstimo",
+  EDITAR_EMPRESTIMO: "Editar empréstimo",
+  REFAZER_EMPRESTIMO: "Refazer condições",
+  BAIXAR_PARCELA: "Pagamento de parcela",
+  REVERTER_BAIXA: "Reverter pagamento",
+  PARCELA_NAO_PAGA: "Parcela não paga",
+  AMORTIZAR: "Amortização",
+  AUMENTAR: "Aumento do empréstimo",
+  ENCERRAR_EMPRESTIMO: "Encerrar empréstimo",
+  CANCELAR_EMPRESTIMO: "Cancelar empréstimo",
 };
 
 /** Dúvidas em que insistir não adianta: a proposta não passa como está. */
@@ -74,7 +90,7 @@ export type FormItemLote = {
 
 export const paraFormulario = (item: LoteItem): FormItemLote => ({
   descricao: item.descricao,
-  valor: (item.valor_centavos / 100).toFixed(2),
+  valor: ((item.valor_centavos ?? 0) / 100).toFixed(2),
   data: item.data,
   conta_id: String(item.conta_id ?? ""),
   cartao_id: String(item.cartao_id ?? ""),
@@ -124,10 +140,12 @@ export const faturaFecha = (efeito: EfeitoFatura) =>
   efeito.fatura.diferenca_centavos === 0 && efeito.conferencia_documento.diferenca_centavos === 0;
 
 /** Por que o botão Efetivar está bloqueado; `null` quando está liberado. */
-export function bloqueioEfetivar(lote: Lote, efeito: EfeitoFatura | EfeitoConciliacao | null): string | null {
+export function bloqueioEfetivar(lote: Lote, efeito: EfeitoFatura | EfeitoConciliacao | EfeitoContratos | null): string | null {
   if (lote.para_revisar > 0) return "Decida os itens para revisar antes";
 
   if (lote.tipo === "CONCILIACAO") return bloqueioConciliacao(lote, efeito as EfeitoConciliacao | null);
+
+  if (lote.tipo === "CONTRATOS" && (efeito as EfeitoContratos | null)?.operacoes.some((o) => !o.ok)) return "Há itens que o Gestor recusa";
 
   if (lote.tipo !== "FATURA") return lote.selecionados === 0 ? "Nenhum item selecionado" : null;
 

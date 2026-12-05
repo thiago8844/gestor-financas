@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EfeitoConciliacao, EfeitoFatura, Lote, LoteItem } from "../types/lote";
+import type { EfeitoConciliacao, EfeitoFatura, Lote, LoteItem, EfeitoContratos } from "../types/lote";
 import { bloqueioEfetivar, montarEdicao, paraFormulario, rotuloMotivoLote } from "./lotes";
 
 const item: LoteItem = {
@@ -61,5 +61,17 @@ describe("lotes do agente", () => {
     expect(bloqueioEfetivar({ ...lote, finalizar: true }, efeito(false))).toBe("saldo difere");
     expect(bloqueioEfetivar({ ...lote, selecionados: 1 }, efeito(false))).toBeNull();
     expect(bloqueioEfetivar({ ...lote, selecionados: 1 }, efeito(true, false))).toContain("recusa");
+  });
+});
+
+describe("lote de contratos", () => {
+  const lote = { tipo: "CONTRATOS", itens: 1, selecionados: 1, para_revisar: 0 } as Lote;
+
+  it("bloqueia enquanto o ensaio recusar algum item", () => {
+    const efeito = { operacoes: [{ ref: "a", ok: false, texto: "x" }] } as EfeitoContratos;
+
+    expect(bloqueioEfetivar(lote, efeito)).toBe("Há itens que o Gestor recusa");
+    expect(bloqueioEfetivar(lote, { ...efeito, operacoes: [] })).toBeNull();
+    expect(bloqueioEfetivar({ ...lote, selecionados: 0 }, { ...efeito, operacoes: [] })).toBe("Nenhum item selecionado");
   });
 });

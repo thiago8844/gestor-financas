@@ -5,11 +5,12 @@ import PageLayout from "../../layouts/PageLayout";
 import { atualizarItemLote, atualizarLote, baixarDocumentoLote, descartarLote, desfazerLote, efetivarLote, getLote } from "../../api/lotes";
 import { useFormularioTransacao } from "../../hooks/useFormularioDespesa";
 import { useConfirmModalStore } from "../../stores/confirmModal";
-import type { EfeitoConciliacao, EfeitoFatura, LoteEfeito } from "../../types/lote";
+import type { EfeitoConciliacao, EfeitoContratos, EfeitoFatura, LoteEfeito } from "../../types/lote";
 import { bloqueioEfetivar } from "../../utils/lotes";
 import { toast } from "../../utils/toast";
 import { ConferenciaFatura } from "./ConferenciaFatura";
 import { EnsaioConciliacao } from "./EnsaioConciliacao";
+import { EnsaioContratos } from "./EnsaioContratos";
 import { ItemLoteCard } from "./ItemLoteCard";
 import { reais } from "./formatos";
 import { STATUS_LOTE } from "./statusLote";
@@ -95,7 +96,9 @@ export function RevisarLote() {
   const efeito = lote.tipo === "AVULSO" ? (data.efeito as LoteEfeito | null) : null;
   const efeitoFatura = deFatura ? (data.efeito as EfeitoFatura | null) : null;
   const efeitoConciliacao = deConciliacao ? (data.efeito as EfeitoConciliacao | null) : null;
-  const bloqueio = bloqueioEfetivar(lote, efeitoFatura ?? efeitoConciliacao);
+  const deContratos = lote.tipo === "CONTRATOS";
+  const efeitoContratos = deContratos ? (data.efeito as EfeitoContratos | null) : null;
+  const bloqueio = bloqueioEfetivar(lote, efeitoFatura ?? efeitoConciliacao ?? efeitoContratos);
   const rascunho = lote.status === "RASCUNHO";
   const visiveis = soRevisar ? itens.filter((item) => item.revisar) : itens;
   const ocupado = salvando || conferindo || efetivando || desfazendo || descartando;
@@ -200,6 +203,8 @@ export function RevisarLote() {
         </div>
       )}
 
+      {efeitoContratos && <EnsaioContratos efeito={efeitoContratos} itens={itens} />}
+
       <div className="d-flex flex-wrap justify-content-end gap-2 my-4">
         {rascunho && (
           <>
@@ -226,7 +231,9 @@ export function RevisarLote() {
               onClick={() =>
                 openModal({
                   title: "Efetivar lote",
-                  message: deConciliacao
+                  message: deContratos
+                    ? "As recorrências e os empréstimos serão gravados como mostrado. Confirmar?"
+                    : deConciliacao
                     ? `As propostas selecionadas serão gravadas${lote.finalizar ? " e o mês será finalizado" : ""}. Confirmar?`
                     : deFatura
                     ? "Os itens selecionados serão lançados na fatura e a conferência será registrada. Confirmar?"
@@ -250,7 +257,9 @@ export function RevisarLote() {
             onClick={() =>
               openModal({
                 title: "Desfazer lote",
-                message: "Os lançamentos criados por este lote serão apagados. Continuar?",
+                message: deContratos
+                  ? "Recorrências e empréstimos voltam ao que eram antes deste lote, junto com os lançamentos. Continuar?"
+                  : "Os lançamentos criados por este lote serão apagados. Continuar?",
                 callback: () => desfazer(),
                 autoClose: true,
               })

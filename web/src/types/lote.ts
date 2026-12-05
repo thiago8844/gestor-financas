@@ -24,13 +24,31 @@ export type LoteAcaoConciliacao =
   | "MANTER_SO_APP"
   | "VOLTAR_PENDENTE";
 
-export type LoteAcao = LoteAcaoAvulsa | LoteAcaoFatura | LoteAcaoConciliacao;
+export type LoteAcaoContrato =
+  | "CRIAR_RECORRENCIA"
+  | "EDITAR_RECORRENCIA"
+  | "PAUSAR_RECORRENCIA"
+  | "REATIVAR_RECORRENCIA"
+  | "VINCULAR_RECORRENCIA"
+  | "LANCAR_RECORRENCIA"
+  | "CRIAR_EMPRESTIMO"
+  | "EDITAR_EMPRESTIMO"
+  | "REFAZER_EMPRESTIMO"
+  | "BAIXAR_PARCELA"
+  | "REVERTER_BAIXA"
+  | "PARCELA_NAO_PAGA"
+  | "AMORTIZAR"
+  | "AUMENTAR"
+  | "ENCERRAR_EMPRESTIMO"
+  | "CANCELAR_EMPRESTIMO";
+
+export type LoteAcao = LoteAcaoAvulsa | LoteAcaoFatura | LoteAcaoConciliacao | LoteAcaoContrato;
 
 export type Lote = {
   id: number;
   ref_cliente: string;
   titulo: string | null;
-  tipo: "AVULSO" | "FATURA" | "CONCILIACAO";
+  tipo: "AVULSO" | "FATURA" | "CONCILIACAO" | "CONTRATOS";
   /** Só em lote de fatura. */
   cartao_id?: number;
   cartao?: string | null;
@@ -57,7 +75,8 @@ export type LoteItem = {
   ref: string;
   acao: LoteAcao;
   descricao: string;
-  valor_centavos: number;
+  /** Nulo só em contratos: recorrência sem valor ou ação sem valor. */
+  valor_centavos: number | null;
   data: string;
   conta_id: number | null;
   cartao_id: number | null;
@@ -83,6 +102,8 @@ export type LoteItem = {
   ajustar_valor?: boolean;
   ajustar_data?: boolean;
   fatura?: string | null;
+  /** Só em contratos: o item em frases, montadas pelo servidor. */
+  detalhes?: string[];
   origem: { pagina?: number; linha?: number } | null;
   selecionada: boolean;
   revisar: boolean;
@@ -154,5 +175,29 @@ export type EfeitoConciliacao = {
   avisos: string[];
 };
 
+export type ParcelaPrevista = { numero: number; vencimento: string; principal_centavos: number; juros_centavos: number; valor_centavos: number };
+
+export type EfeitoContratos = LoteEfeito & {
+  operacoes: {
+    ref: string;
+    ok: boolean;
+    texto: string;
+    proximas_ocorrencias?: string[];
+    cronograma?: {
+      situacao: string;
+      prazo_aberto: boolean;
+      saldo_devedor_centavos: number;
+      parcelas_abertas: number;
+      a_pagar_centavos: number;
+      juros_a_pagar_centavos: number;
+      proximas: ParcelaPrevista[];
+      ultima: ParcelaPrevista | null;
+    };
+  }[];
+  lancamentos_criados: number;
+  lancamentos_apagados: number;
+  avisos: string[];
+};
+
 /** O formato de `efeito` depende do tipo do lote. */
-export type LoteDetalhe = { data: Lote; itens: LoteItem[]; efeito: LoteEfeito | EfeitoFatura | EfeitoConciliacao | null };
+export type LoteDetalhe = { data: Lote; itens: LoteItem[]; efeito: LoteEfeito | EfeitoFatura | EfeitoConciliacao | EfeitoContratos | null };

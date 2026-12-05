@@ -22,15 +22,18 @@ type Props = {
 
 export function ItemLoteCard({ item, deFatura, deConciliacao, editavel, salvando, contas, cartoes, categorias, orcamentos, onSalvar }: Props) {
   const [form, setForm] = useState<FormItemLote | null>(null);
+  // Contratos chegam descritos pelo servidor; aqui só se decide lançar ou não (o ajuste é pelo chat).
+  const contrato = item.detalhes !== undefined;
   const emConta = item.acao === "DESPESA" || item.acao === "RECEITA";
   const transferencia = item.acao === "TRANSFERENCIA" || item.acao === "TRANSFERIR";
   const conferencia = soConferencia(item.acao);
   const entrada = item.acao === "RECEITA" || item.acao === "ESTORNO" || item.acao === "PAGAMENTO" || item.credito || item.tipo === "INCOME";
   // Em conciliação, só o que cria lançamento tem o que editar; o resto se troca pelo chat.
-  const editarItem = !deConciliacao || item.acao === "LANCAR" || item.acao === "TRANSFERIR";
+  const editarItem = !contrato && (!deConciliacao || item.acao === "LANCAR" || item.acao === "TRANSFERIR");
   const classificavel = !transferencia && !conferencia && item.acao !== "PREENCHER_VALOR";
   const comOrcamento = classificavel && !item.credito && item.acao !== "ESTORNO" && item.tipo !== "INCOME";
-  const parcelas = item.parcelas ?? 1;
+  // Num contrato, "parcelas" é o prazo do empréstimo, não uma divisão do valor.
+  const parcelas = contrato ? 1 : (item.parcelas ?? 1);
 
   const destino = item.cartao ?? (transferencia ? `${item.conta} → ${item.conta_destino}` : item.conta);
   const situacao = !emConta ? null : parcelas > 1 ? `${item.parcelas_pagas ?? 0} paga(s)` : item.pago ? "pago" : "pendente";
@@ -90,28 +93,36 @@ export function ItemLoteCard({ item, deFatura, deConciliacao, editavel, salvando
           <div className="flex-grow-1">
             <div className="d-flex flex-wrap justify-content-between gap-2">
               <strong>{item.descricao}</strong>
-              <span className={`fw-bold ${transferencia ? "" : entrada ? "text-success" : "text-danger"}`}>
-                {reais(item.valor_centavos)}
-                {parcelas > 1 && ` em ${parcelas}x`}
-              </span>
+              {item.valor_centavos !== null && (
+                <span className={`fw-bold ${transferencia || contrato ? "" : entrada ? "text-success" : "text-danger"}`}>
+                  {reais(item.valor_centavos)}
+                  {parcelas > 1 && ` em ${parcelas}x`}
+                </span>
+              )}
             </div>
-            <div className="small text-muted">
-              {ROTULO_ACAO[item.acao]}
-              {item.parcelas_total && ` ${item.parcela_atual}/${item.parcelas_total}`}
-              {conferencia && " (só confere o total)"}
-              {item.credito && " (crédito)"} · {dataBr(item.data)}
-              {!deFatura && !deConciliacao && ` · ${destino}`}
-              {item.acao === "TRANSFERIR" && ` · outra conta: ${item.conta_destino}`}
-              {item.fatura && ` · fatura ${item.fatura}`}
-              {item.ajustar_valor && " · corrige o valor"}
-              {item.ajustar_data && " · corrige a data"}
-              {item.nota && ` · motivo: ${item.nota}`}
-              {item.categoria && ` · ${item.categoria}`}
-              {situacao && ` · ${situacao}`}
-              {item.vencimento && ` · vence ${dataBr(item.vencimento)}`}
-              {item.origem?.pagina && ` · página ${item.origem.pagina}`}
-              {item.origem?.linha && ` · linha ${item.origem.linha}`}
-            </div>
+            {contrato ? (
+              <div className="small text-muted">
+                {ROTULO_ACAO[item.acao]} · {item.detalhes!.join(" · ")}
+              </div>
+            ) : (
+              <div className="small text-muted">
+                {ROTULO_ACAO[item.acao]}
+                {item.parcelas_total && ` ${item.parcela_atual}/${item.parcelas_total}`}
+                {conferencia && " (só confere o total)"}
+                {item.credito && " (crédito)"} · {dataBr(item.data)}
+                {!deFatura && !deConciliacao && ` · ${destino}`}
+                {item.acao === "TRANSFERIR" && ` · outra conta: ${item.conta_destino}`}
+                {item.fatura && ` · fatura ${item.fatura}`}
+                {item.ajustar_valor && " · corrige o valor"}
+                {item.ajustar_data && " · corrige a data"}
+                {item.nota && ` · motivo: ${item.nota}`}
+                {item.categoria && ` · ${item.categoria}`}
+                {situacao && ` · ${situacao}`}
+                {item.vencimento && ` · vence ${dataBr(item.vencimento)}`}
+                {item.origem?.pagina && ` · página ${item.origem.pagina}`}
+                {item.origem?.linha && ` · linha ${item.origem.linha}`}
+              </div>
+            )}
             {!item.selecionada && !item.revisar && item.motivo && (
               <span className="badge text-bg-light border me-2">{rotuloMotivoLote(item.motivo)}</span>
             )}

@@ -41,6 +41,7 @@ export function ListagemLotes() {
                     Conciliação {lote.mes_referencia?.split("-").reverse().join("/")} · {lote.conta ?? "conta removida"}
                   </div>
                 )}
+                {lote.tipo === "CONTRATOS" && <div className="small text-muted">Recorrências e empréstimos</div>}
                 {lote.tipo === "FATURA" && (
                   <div className="small text-muted">
                     Fatura {lote.mes_referencia?.split("-").reverse().join("/")} · {lote.cartao ?? "cartão removido"}
