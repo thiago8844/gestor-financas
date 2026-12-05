@@ -1,0 +1,99 @@
+name: Gestor Finanças na VPS
+
+on:
+  pull_request:
+    paths: ['backend/**', '.github/workflows/vps-deploy.yml']
+  push:
+    branches: [vps-release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/thiago8844/gestor-financas-api:${{ github.sha }}
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - &build
+        name: Build da imagem
+        run: |
+          docker build --file backend/Dockerfile.vps --tag "$IMAGE" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" backend
+      - &smoke
+        name: Teste de inicialização e autenticação
+        run: |
+          docker run --detach --name api-ci --publish 127.0.0.1::80 \
+            --env APP_ENV=production --env "APP_KEY=base64:$(openssl rand -base64 32)" \
+            --env SESSION_DRIVER=array --env CACHE_STORE=array "$IMAGE"
+          trap 'docker rm --force api-ci >/dev/null' EXIT
+          address=$(docker port api-ci 80/tcp)
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 \
+            --output /dev/null "http://$address/up" || { docker logs api-ci; exit 1; }
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --header 'Accept: application/json' "http://$address/api/user")
+          test "$status" = 401
+
+  publish:
+    if: github.ref == 'refs/heads/vps-release' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.registry.outputs.image }}
+    steps:
+      - *checkout
+      - *build
+      - *smoke
+      - name: Publicar a imagem testada
+        id: registry
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          push_log=$(mktemp)
+          docker push "$IMAGE" | tee "$push_log"
+          digest=$(sed -nE 's/.*digest: (sha256:[a-f0-9]{64}).*/\1/p' "$push_log" | tail -1)
+          test -n "$digest"
+          printf 'image=%s@%s\n' "${IMAGE%:*}" "$digest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      packages: read
+    concurrency:
+      group: vps-rehearsal
+      cancel-in-progress: false
+    steps:
+      - name: Implantar na rede privada da VPS
+        env:
+          DEPLOY_IMAGE: ${{ needs.publish.outputs.image }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          test -n "$VPS_SSH_KEY" && test -n "$VPS_KNOWN_HOSTS" && test -n "$VPS_HOST"
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -r "$ssh_dir"' EXIT
+          printf '%s\n' "$VPS_SSH_KEY" > "$ssh_dir/identity"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          printf '%s\n' "$GHCR_TOKEN" |
+            ssh -T -i "$ssh_dir/identity" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
+              -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+              "vps-deploy@$VPS_HOST" "deploy $DEPLOY_IMAGE $GITHUB_ACTOR $GITHUB_RUN_NUMBER"

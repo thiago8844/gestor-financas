@@ -1,0 +1,31 @@
+FROM php:8.4-apache AS runtime
+
+COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+RUN install-php-extensions bcmath pdo_mysql intl zip pcntl \
+    && rm /usr/local/bin/install-php-extensions \
+    && a2enmod rewrite \
+    && sed -i 's@DocumentRoot /var/www/html@DocumentRoot /app/public@' /etc/apache2/sites-available/000-default.conf \
+    && printf '%s\n' '<Directory /app/public>' '    AllowOverride All' '    Require all granted' '</Directory>' \
+        > /etc/apache2/conf-available/gestor-financas.conf \
+    && a2enconf gestor-financas
+
+WORKDIR /app
+
+FROM runtime AS build
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-autoloader
+
+COPY . .
+RUN mkdir -p bootstrap/cache \
+    && composer dump-autoload --optimize --no-dev --no-interaction
+
+FROM runtime
+
+COPY --from=build /app /app
+RUN mkdir -p storage/app/private storage/app/public storage/framework/cache/data \
+        storage/framework/cache/locks storage/framework/sessions storage/framework/views storage/logs \
+    && chown -R www-data:www-data storage bootstrap/cache
