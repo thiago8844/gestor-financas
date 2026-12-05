@@ -3,7 +3,7 @@ import { ACCESS_TOKEN_KEY } from "./config/config";
 import { useAuthStore } from "./stores/auth";
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_BASE_URL,
+  baseURL: import.meta.env.VITE_VPS_API_URL || import.meta.env.VITE_BASE_URL,
 });
 
 api.defaults.headers.common["Accept"] = "application/json"; //Somente aceita json
