@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: ghcr.io/thiago8844/gestor-financas-api:${{ github.sha }}
+  IMAGE: vps-ci/gestor-financas-api:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   verify:
@@ -43,57 +43,32 @@ jobs:
             --header 'Accept: application/json' "http://$address/api/user")
           test "$status" = 401
 
-  publish:
+  release:
     if: github.ref == 'refs/heads/vps-release' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      packages: write
-    outputs:
-      image: ${{ steps.registry.outputs.image }}
-    steps:
-      - *checkout
-      - *build
-      - *smoke
-      - name: Publicar a imagem testada
-        id: registry
-        env:
-          GHCR_TOKEN: ${{ github.token }}
-        run: |
-          printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          trap 'docker logout ghcr.io >/dev/null' EXIT
-          push_log=$(mktemp)
-          docker push "$IMAGE" | tee "$push_log"
-          digest=$(sed -nE 's/.*digest: (sha256:[a-f0-9]{64}).*/\1/p' "$push_log" | tail -1)
-          test -n "$digest"
-          printf 'image=%s@%s\n' "${IMAGE%:*}" "$digest" >> "$GITHUB_OUTPUT"
-
-  deploy:
-    needs: publish
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      packages: read
+    timeout-minutes: 25
     concurrency:
       group: vps-rehearsal
       cancel-in-progress: false
     steps:
-      - name: Implantar na rede privada da VPS
+      - *checkout
+      - *build
+      - *smoke
+      - name: Transferir a imagem testada e implantar na VPS
         env:
-          DEPLOY_IMAGE: ${{ needs.publish.outputs.image }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
-          GHCR_TOKEN: ${{ github.token }}
         run: |
           test -n "$VPS_SSH_KEY" && test -n "$VPS_KNOWN_HOSTS" && test -n "$VPS_HOST"
           umask 077
-          ssh_dir=$(mktemp -d)
-          trap 'rm -r "$ssh_dir"' EXIT
-          printf '%s\n' "$VPS_SSH_KEY" > "$ssh_dir/identity"
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          printf '%s\n' "$GHCR_TOKEN" |
-            ssh -T -i "$ssh_dir/identity" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
-              -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
-              "vps-deploy@$VPS_HOST" "deploy $DEPLOY_IMAGE $GITHUB_ACTOR $GITHUB_RUN_NUMBER"
+          deploy_dir=$(mktemp -d)
+          trap 'rm -r "$deploy_dir"' EXIT
+          printf '%s\n' "$VPS_SSH_KEY" > "$deploy_dir/identity"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$deploy_dir/known_hosts"
+          docker image save "$IMAGE" | gzip -1 > "$deploy_dir/image.tar.gz"
+          checksum=$(sha256sum "$deploy_dir/image.tar.gz" | cut -d ' ' -f 1)
+          ssh -T -i "$deploy_dir/identity" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
+            -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$deploy_dir/known_hosts" \
+            "vps-deploy@$VPS_HOST" "deploy $IMAGE $checksum $GITHUB_RUN_NUMBER" < "$deploy_dir/image.tar.gz"
