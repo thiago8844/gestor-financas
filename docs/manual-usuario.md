@@ -323,7 +323,7 @@ Se o problema persistir:
 
 ## 14) Preencher as finanças com um agente de IA
 
-O Claude e o Codex podem preparar lançamentos para você: extrato, fatura de cartão, recibo, pedido falado e conciliação do mês. Eles criam **rascunhos**; nada vira lançamento sem a sua confirmação.
+O Claude e o Codex podem preparar lançamentos para você: extrato, fatura de cartão, recibo, pedido falado, conciliação do mês, recorrências e empréstimos. Eles criam **rascunhos**; nada vira lançamento sem a sua confirmação.
 
 ### 14.1 No computador (Claude Desktop ou Codex)
 
@@ -347,6 +347,16 @@ Disponível quando o acesso remoto está ligado no servidor.
 - Pelo chat: só funciona se você marcar **Permitir efetivar** no token ou ligar **Pode efetivar** na conexão.
 - Linhas marcadas para revisão (possível duplicata, pagamento de fatura, leitura incerta) precisam da sua decisão antes de gravar.
 
-### 14.4 Cortar o acesso
+### 14.4 Recorrências e empréstimos
+
+Peça, por exemplo: “o aluguel é 1.500 todo dia 5”, “lance as recorrências vencidas”, “registre o empréstimo de 10 mil em 12 vezes a 2% ao mês”, “paguei a parcela 3” ou “simule amortizar 3 mil”.
+
+- Em **Lançamentos do Agente**, confira o quadro **O que acontece ao efetivar**: próximas datas, parcelas, saldo devedor e saldo das contas. Você pode desmarcar um item; para corrigir, peça no chat.
+- Se a recorrência começa no passado, o agente pergunta se deve lançar as ocorrências atrasadas ou começar de hoje.
+- Em um empréstimo, diga se o dinheiro deve entrar ou sair da conta. Se ele já está no saldo ou no extrato, responda que não.
+- **Desfazer** devolve tudo ao que era. Se algo mudou depois, desfaça primeiro o lote mais recente ou ajuste pelas telas.
+- Excluir uma recorrência ou um empréstimo continua sendo feito na própria tela.
+
+### 14.5 Cortar o acesso
 
 Em **Configurações > Acesso de agentes**, clique em **Revogar** no token ou na conexão. O efeito é imediato.
